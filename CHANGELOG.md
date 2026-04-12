@@ -7,11 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.2] — 2026-04-12
+
 - CI: Added Fedora 42/43 container-based tests alongside Ubuntu, Windows, macOS
 - Test suite expanded to 128 tests (up from 61): new test modules for config,
   diff, fetch, web API, CLI commands, and MCP server tools
 - All security headers verified by tests (CSP, HSTS, X-Frame-Options,
   Cache-Control, X-Content-Type-Options)
+- Status code descriptions from official USPTO Table 1 in search results
+- Fuzzy matching via Levenshtein distance for near-miss typo detection
+- Phonetic matching via Soundex for sound-alike mark detection
+- Rate limiting on web API (30 req/min per client)
+- Diff reports: `chktm diff` command and `compare_searches` MCP tool
+- Official USPTO status codes (169 codes) replace range-based heuristic
+- busy_timeout on all SQLite connections
+- SBOM.md clarified relationship to CI-generated CycloneDX artifact
 
 ## [0.1.1] — 2026-04-12
 

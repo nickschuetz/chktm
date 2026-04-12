@@ -89,6 +89,7 @@ def status(
         raise typer.Exit(EXIT_NO_DB)
 
     conn = sqlite3.connect(str(db))
+    conn.execute("PRAGMA busy_timeout=5000")
     try:
         total = conn.execute("SELECT COUNT(*) FROM marks").fetchone()[0]
         live = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
@@ -200,6 +201,7 @@ def init(
         import sqlite3 as _sqlite3
 
         _conn = _sqlite3.connect(str(db))
+        _conn.execute("PRAGMA busy_timeout=5000")
         try:
             init_done = _conn.execute("SELECT value FROM meta WHERE key = 'init_completed'").fetchone()
         except _sqlite3.OperationalError:

@@ -47,8 +47,12 @@ instead of `pip`, substitute accordingly.
 pytest
 ```
 
+The test suite has 128 tests covering all modules: schema, ingest, search,
+report, config, diff, fetch, web API, CLI commands, and MCP server tools.
+
 Tests must not hit the network. They use checked-in fixture XML files under
-`tests/fixtures/`. All tests must pass before any PR is merged.
+`tests/fixtures/` and temp databases. All tests must pass before any PR is
+merged.
 
 ### Code style
 

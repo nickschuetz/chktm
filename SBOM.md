@@ -1,8 +1,8 @@
 # Software Bill of Materials (SBOM)
 
-**Project:** chktm v0.1.0
+**Project:** chktm v0.1.1
 **License:** Apache-2.0
-**Generated:** 2026-04-11
+**Generated:** 2026-04-12
 **Format:** Human-readable (CycloneDX JSON export planned for v0.2)
 
 ## Direct Dependencies

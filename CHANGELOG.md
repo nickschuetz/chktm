@@ -8,6 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - CI: Added Fedora 42/43 container-based tests alongside Ubuntu, Windows, macOS
+- Test suite expanded to 128 tests (up from 61): new test modules for config,
+  diff, fetch, web API, CLI commands, and MCP server tools
+- All security headers verified by tests (CSP, HSTS, X-Frame-Options,
+  Cache-Control, X-Content-Type-Options)
 
 ## [0.1.1] — 2026-04-12
 

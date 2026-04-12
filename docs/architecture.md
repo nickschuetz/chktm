@@ -1,7 +1,7 @@
 # chktm Architecture
 
-**Version:** 0.1.0
-**Last updated:** 2026-04-11
+**Version:** 0.1.1
+**Last updated:** 2026-04-12
 
 ## Overview
 
@@ -353,6 +353,26 @@ Agents can:
 **User:** Arbitrary UID, GID 0 (OpenShift `restricted` SCC compatible)
 **Security:** `readOnlyRootFilesystem`, `drop: ALL` capabilities,
 `runAsNonRoot`, `seccompProfile: RuntimeDefault`, no SA token mount
+
+## Testing
+
+128 tests across 10 test modules, all running without network access:
+
+| Module | Tests | Coverage |
+|--------|-------|----------|
+| `test_schema.py` | 16 | Normalization, phonetic codes, status codes, date parsing |
+| `test_ingest.py` | 10 | XML parsing edge cases, owner logic, class extraction, upsert |
+| `test_search.py` | 12 | Risk tiers, filtering, normalization, phonetic, corpus stats |
+| `test_report.py` | 15 | Markdown/JSON rendering, disclaimer, version |
+| `test_config.py` | 7 | Config read/write, resolve precedence (flag > env > config > default) |
+| `test_diff.py` | 9 | New/removed/changed marks, legal format, Markdown/JSON rendering |
+| `test_fetch.py` | 7 | ZIP extraction, streaming, corrupt handling, disk space checks |
+| `test_web.py` | 11 | API endpoints, input validation, all 5 security headers |
+| `test_cli.py` | 15 | All CLI commands (version, status, search, init, diff) |
+| `test_mcp.py` | 10 | All 4 MCP tools, server metadata, missing DB handling |
+
+CI runs the test suite on Ubuntu, Windows, macOS (Python 3.11–3.13) and
+Fedora 42/43 containers — 11 configurations total.
 
 ## Extension Points
 

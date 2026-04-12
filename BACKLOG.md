@@ -9,8 +9,6 @@ scope boundaries. PRs for these items should open an issue for discussion first.
   near-miss typos (e.g., "thundercorp" vs "thundrcorp")
 - **Phonetic matching** — Soundex, Metaphone, or Double Metaphone for catching
   sound-alike marks (e.g., "Hella" vs "Hela")
-- **Substring decomposition** — Break compound terms into components and match
-  individually (e.g., "thundercorp" → "thunder" + "corp")
 - **Weighting/scoring** — More nuanced risk scoring beyond the current three-tier
   system (exact match weight, prefix match, class distance)
 
@@ -52,13 +50,12 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 ## Agent integration
 
 - **MCP authentication** — Token-based auth for the MCP endpoints
-- **Batch search tool** — MCP tool that accepts a large list of terms and
-  returns a consolidated report (currently each term is a separate query)
+- **Batch monitoring** — MCP tool to search a large watchlist of terms on a
+  schedule and report only new/changed results since last check
 - **Monitoring tool** — MCP tool to set up alerts when new marks are filed that
   match a watched term
 
 ## Documentation
 
-- **Man page** — `chktm(1)` for CLI users
-- **API reference** — OpenAPI spec served at `/docs` (FastAPI auto-generates
-  this, just needs enabling)
+No outstanding documentation items. Man page at `docs/chktm.1`, API reference
+at `/docs` (Swagger UI) and `/redoc` (ReDoc) are included in v0.1.

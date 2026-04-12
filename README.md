@@ -162,6 +162,8 @@ This starts a lightweight web interface at `http://localhost:8000/` with:
 - **`GET /`** — Search form
 - **`GET /api/search?q=<terms>&classes=9,41,42`** — JSON search API
 - **`GET /api/status`** — Corpus status
+- **`GET /docs`** — Interactive API reference (Swagger UI)
+- **`GET /redoc`** — API reference (ReDoc)
 
 Works on all platforms. On Windows, ensure your firewall allows connections on
 port 8000 if you want to access it from other machines.

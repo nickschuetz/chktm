@@ -131,7 +131,12 @@ deployable to OpenShift with a PVC-mounted database.
 - `GET /` — Lightweight search form (inline HTML, no static file dependencies)
 - `GET /api/status` — Corpus status as JSON
 - `GET /api/search?q=<terms>&classes=<list>&include_dead=<bool>` — Search API
+- `GET /docs` — Interactive API reference (Swagger UI, auto-generated)
+- `GET /redoc` — API reference (ReDoc, auto-generated)
+- `GET /openapi.json` — OpenAPI 3.x specification
 - XSS-safe: all dynamic content escaped via DOM `textContent`
+- Security headers: CSP, HSTS, X-Frame-Options, Cache-Control, Referrer-Policy
+- Input validation: class range (1-45), query length, term count
 
 ### `mcp_server.py` — MCP (Model Context Protocol) server
 - `search_trademarks` tool — search with terms, classes, include_dead parameters

@@ -1,0 +1,196 @@
+.TH CHKTM 1 "April 2026" "chktm 0.1.0" "User Commands"
+.SH NAME
+chktm \- screen proposed marks against the US trademark corpus
+.SH SYNOPSIS
+.B chktm
+.I command
+.RI [ options ]
+.RI [ arguments ]
+.SH DESCRIPTION
+.B chktm
+screens proposed marks against the full US trademark corpus (USPTO bulk data)
+and produces reports ranking matches by risk. It runs as a CLI, a web
+application, and an MCP (Model Context Protocol) server for AI agent access.
+.PP
+.B This is a research aid, not legal clearance.
+Trademark conflicts require a likelihood\-of\-confusion analysis that only a
+qualified attorney can perform. Do not rely on this tool for any legal decision.
+.SH COMMANDS
+.TP
+.B init
+Download and ingest the full USPTO trademark corpus. One\-time operation,
+resumable if interrupted.
+.TP
+.B update
+Pull and ingest new daily files since the last update.
+.TP
+.BI search " term" " [term ...]"
+Screen one or more terms against the trademark corpus.
+.TP
+.B status
+Show corpus statistics: record count, last update, coverage dates.
+.TP
+.B serve
+Start the web UI, REST API, and MCP server.
+.TP
+.B version
+Show the chktm version.
+.SH SEARCH OPTIONS
+.TP
+.BI \-\-classes " list"
+Comma\-separated international class codes (default: 9,41,42).
+.TP
+.B \-\-include\-dead
+Include dead/abandoned/expired marks in results.
+.TP
+.BI \-\-out " path"
+Write report to file. Format auto\-detected from extension:
+.B .pdf
+for PDF,
+.B .json
+for JSON,
+.B .md
+for Markdown.
+.TP
+.BI \-\-report " type"
+Report type:
+.B standard
+(default) or
+.B legal
+(attorney\-ready with component analysis).
+.TP
+.B \-\-json
+Force JSON output to stdout.
+.SH INIT OPTIONS
+.TP
+.BI \-\-data\-dir " path"
+Path to data directory (default: ./data). Saved to config file for future
+commands.
+.TP
+.B \-\-off\-peak
+Use USPTO off\-peak rate limits (12 req/min vs 4; best between 10pm\-5am EST).
+.TP
+.B \-\-stream\-ingest
+Stream XML from ZIP to parser without writing to disk.
+.TP
+.B \-\-keep\-zips
+Keep ZIP files after ingestion (default: delete to save disk).
+.SH SERVE OPTIONS
+.TP
+.BI \-\-host " address"
+Bind address (default: 0.0.0.0).
+.TP
+.BI \-\-port " number"
+Port number (default: 8000).
+.SH GLOBAL OPTIONS
+.TP
+.BI \-\-data\-dir " path"
+Path to data directory. Resolution order: CLI flag, CHKTM_DATA_DIR environment
+variable, config file (~/.config/chktm/config.toml), ./data default.
+.TP
+.B \-\-json
+Machine\-readable JSON output (available on all commands).
+.SH EXIT CODES
+.TP
+.B 0
+Success.
+.TP
+.B 1
+Error.
+.TP
+.B 2
+Database not initialized (run
+.B chktm init
+first).
+.SH ENVIRONMENT
+.TP
+.B CHKTM_USPTO_API_KEY
+USPTO Open Data Portal API key (required for init and update). Register for
+free at https://data.uspto.gov/apis/getting\-started.
+.TP
+.B CHKTM_DATA_DIR
+Override the default data directory.
+.SH FILES
+.TP
+.I ~/.config/chktm/config.toml
+Persistent configuration (Linux/macOS). Stores data directory path set during
+init.
+.TP
+.I %APPDATA%/chktm/config.toml
+Persistent configuration (Windows).
+.TP
+.I <data\-dir>/chktm.db
+SQLite database containing the trademark corpus.
+.SH ENDPOINTS
+When running
+.BR "chktm serve" :
+.TP
+.B GET /
+Web search UI.
+.TP
+.B GET /api/search?q=<terms>&classes=9,41,42
+JSON search API.
+.TP
+.B GET /api/status
+Corpus status.
+.TP
+.B GET /docs
+Interactive API reference (Swagger UI).
+.TP
+.B POST /mcp/
+MCP Streamable HTTP transport.
+.TP
+.B GET /mcp/sse/sse
+MCP SSE transport.
+.SH EXAMPLES
+Initialize the corpus:
+.PP
+.RS
+.nf
+chktm init
+chktm init \-\-off\-peak \-\-data\-dir ~/chktm\-data
+.fi
+.RE
+.PP
+Search for trademark conflicts:
+.PP
+.RS
+.nf
+chktm search thundercorp "thunder corp" thunder\-corp
+chktm search thundercorp \-\-classes 9,41,42 \-\-include\-dead
+chktm search thundercorp \-\-report legal \-\-out report.pdf
+chktm search thundercorp \-\-json
+.fi
+.RE
+.PP
+Start the server:
+.PP
+.RS
+.nf
+chktm serve \-\-port 8000
+.fi
+.RE
+.SH RISK TIERS
+.TP
+.B HIGH
+Live mark, name matches, and at least one international class overlaps.
+.TP
+.B MEDIUM
+Live mark, name matches, but no class overlap.
+.TP
+.B LOW
+Dead/abandoned mark (only shown with \-\-include\-dead).
+.SH SEE ALSO
+.UR https://github.com/nickschuetz/chktm
+Project repository
+.UE
+.PP
+.UR https://data.uspto.gov
+USPTO Open Data Portal
+.UE
+.PP
+.UR https://tsdr.uspto.gov
+USPTO Trademark Status & Document Retrieval
+.UE
+.SH LICENSE
+Apache\-2.0

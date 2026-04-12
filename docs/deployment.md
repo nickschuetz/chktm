@@ -171,6 +171,9 @@ Once deployed, the following endpoints are available:
 | `GET /` | Web search UI |
 | `GET /api/status` | Corpus status (JSON) |
 | `GET /api/search?q=<terms>&classes=9,41,42` | Search API (JSON) |
+| `GET /docs` | Interactive API reference (Swagger UI) |
+| `GET /redoc` | API reference (ReDoc) |
+| `GET /openapi.json` | OpenAPI 3.x specification |
 | `POST /mcp/` | MCP Streamable HTTP transport |
 | `GET /mcp/sse/sse` | MCP SSE transport |
 

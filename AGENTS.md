@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for AI coding agents (primarily Claude Code) working in this repo.
+Instructions for AI coding agents working in this repo.
 
 ## Source of truth
 

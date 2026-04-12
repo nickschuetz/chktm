@@ -8,21 +8,33 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Iterator
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 3
 
-# Status codes in the 600–699 range are abandoned; 900+ are expired/cancelled.
-# Everything else is considered live. This is a range-based heuristic — the
-# definitive mapping should come from the official status codes table (Phase 2
-# open question).
-_DEAD_RANGES = [(600, 699), (900, 999)]
+# Official USPTO status code → is_live mapping.
+# Source: Table1TrademarkStatusCodes_20250813.doc from the ODP API.
+# Dead = Dead/Abandoned, Dead/Cancelled, Dead/Expired, Dead.
+# Live = Live/Pending, Live/Registered, Live, Indifferent.
+_DEAD_CODES: frozenset[str] = frozenset({
+    "400", "401", "402", "403", "404", "405", "406",
+    "411", "412", "414", "415", "416", "417",
+    "600", "601", "602", "603", "604", "605", "606", "607", "608", "609",
+    "610", "612", "614", "618",
+    "626", "632",
+    "709", "710", "711", "712", "713", "714",
+    "781", "782", "783",
+    "900", "901", "968",
+})
 
 
 def is_live(status_code: str | None) -> bool:
-    """Return True if the status code indicates a live (non-dead) mark."""
-    if not status_code or not status_code.isdigit():
-        return True  # default to live when unknown
-    code = int(status_code)
-    return not any(lo <= code <= hi for lo, hi in _DEAD_RANGES)
+    """Return True if the status code indicates a live (non-dead) mark.
+
+    Uses the official USPTO Table 1 Trademark Status Codes mapping.
+    Unknown codes default to live (conservative).
+    """
+    if not status_code or not status_code.strip():
+        return True
+    return status_code.strip() not in _DEAD_CODES
 
 
 _NORMALIZE_RE = re.compile(r"[\s\-]+")
@@ -33,12 +45,28 @@ def normalize(text: str) -> str:
     return _NORMALIZE_RE.sub("", text).lower()
 
 
+def phonetic_code(text: str) -> str:
+    """Generate a Soundex phonetic code for a wordmark.
+
+    Returns a 4-character Soundex code, or empty string for empty input.
+    Soundex groups similar-sounding words together (e.g., "thundercorp"
+    and "thundrcorp" both produce "T536").
+    """
+    import jellyfish
+
+    normalized = normalize(text)
+    if not normalized:
+        return ""
+    return jellyfish.soundex(normalized)
+
+
 _CREATE_SQL = """\
 CREATE TABLE IF NOT EXISTS marks (
     serial_number       TEXT PRIMARY KEY,
     registration_number TEXT,
     wordmark            TEXT NOT NULL,
     wordmark_normalized TEXT NOT NULL,
+    wordmark_soundex    TEXT NOT NULL DEFAULT '',
     status_code         TEXT,
     is_live             INTEGER NOT NULL,
     filing_date         TEXT,
@@ -61,6 +89,7 @@ CREATE TABLE IF NOT EXISTS meta (
 );
 
 CREATE INDEX IF NOT EXISTS idx_marks_normalized      ON marks(wordmark_normalized);
+CREATE INDEX IF NOT EXISTS idx_marks_soundex         ON marks(wordmark_soundex);
 CREATE INDEX IF NOT EXISTS idx_marks_live             ON marks(is_live);
 CREATE INDEX IF NOT EXISTS idx_marks_live_normalized  ON marks(is_live, wordmark_normalized);
 CREATE INDEX IF NOT EXISTS idx_classes_class          ON mark_classes(intl_class);

@@ -15,6 +15,7 @@ from chktm.schema import (
     normalize,
     parse_date,
     parse_registration_number,
+    phonetic_code,
 )
 
 # Batch size for commit intervals during ingestion.
@@ -157,6 +158,7 @@ def ingest_xml(source: Path | IO[bytes], conn: sqlite3.Connection) -> int:
                 reg_number,
                 wordmark,
                 normalize(wordmark),
+                phonetic_code(wordmark),
                 status_code,
                 live,
                 filing_date,
@@ -192,9 +194,9 @@ def _flush(
     conn.executemany(
         """INSERT OR REPLACE INTO marks
            (serial_number, registration_number, wordmark, wordmark_normalized,
-            status_code, is_live, filing_date, registration_date,
-            mark_drawing_code, owner_name, goods_services)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            wordmark_soundex, status_code, is_live, filing_date,
+            registration_date, mark_drawing_code, owner_name, goods_services)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         mark_rows,
     )
     # Delete old class associations for upserted marks, then re-insert.

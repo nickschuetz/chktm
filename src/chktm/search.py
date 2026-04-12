@@ -9,7 +9,7 @@ from pathlib import Path
 
 import re
 
-from chktm.schema import normalize
+from chktm.schema import normalize, phonetic_code
 
 # Cap results per term to prevent unbounded memory/response size.
 _MAX_RESULTS = 1000
@@ -141,32 +141,26 @@ def search(
 
         term_result = TermResult(term=term)
 
-        # Query: find all marks whose normalized wordmark contains the term.
-        # Escape SQL LIKE wildcards (%, _) in the search term to prevent
-        # unintended pattern matching (OWASP A03:2021 — Injection).
+        # Query: find marks by normalized substring AND phonetic (Soundex) match.
+        # Escape SQL LIKE wildcards (OWASP A03:2021).
         escaped = norm_term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         pattern = f"%{escaped}%"
+        soundex = phonetic_code(term)
 
-        if include_dead:
-            rows = conn.execute(
-                """SELECT serial_number, registration_number, wordmark,
-                          status_code, is_live, filing_date, registration_date,
-                          mark_drawing_code, owner_name, goods_services
-                   FROM marks
-                   WHERE wordmark_normalized LIKE ? ESCAPE '\\'
-                   LIMIT ?""",
-                (pattern, _MAX_RESULTS),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                """SELECT serial_number, registration_number, wordmark,
-                          status_code, is_live, filing_date, registration_date,
-                          mark_drawing_code, owner_name, goods_services
-                   FROM marks
-                   WHERE wordmark_normalized LIKE ? ESCAPE '\\' AND is_live = 1
-                   LIMIT ?""",
-                (pattern, _MAX_RESULTS),
-            ).fetchall()
+        # Combine substring + phonetic matches via UNION to deduplicate.
+        _COLS = """serial_number, registration_number, wordmark,
+                   status_code, is_live, filing_date, registration_date,
+                   mark_drawing_code, owner_name, goods_services"""
+        live_filter = "" if include_dead else " AND is_live = 1"
+
+        rows = conn.execute(
+            f"""SELECT {_COLS} FROM marks
+                WHERE (wordmark_normalized LIKE ? ESCAPE '\\'
+                       OR wordmark_soundex = ?)
+                {live_filter}
+                LIMIT ?""",
+            (pattern, soundex, _MAX_RESULTS),
+        ).fetchall()
 
         # Batch-fetch class associations for all matched serials to avoid
         # N+1 queries (one per match). Uses chunked IN clauses.

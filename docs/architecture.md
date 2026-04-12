@@ -110,7 +110,10 @@ deployable to OpenShift with a PVC-mounted database.
 
 ### `search.py` — Query engine
 - Normalized substring matching against `wordmark_normalized`
-- Class filtering via `mark_classes` join
+- Phonetic matching via Soundex (`wordmark_soundex`) using `jellyfish` library
+  — catches sound-alike marks that substring matching misses
+- Combined query: substring OR soundex match in a single SQL statement
+- Class filtering via `mark_classes` join (batch-fetched, no N+1)
 - Risk tier assignment: HIGH (live + match + class overlap), MEDIUM (live + match),
   LOW (dead + match)
 

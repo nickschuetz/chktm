@@ -7,8 +7,8 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 
 - **Fuzzy matching** — Levenshtein distance, n-gram similarity for catching
   near-miss typos (e.g., "thundercorp" vs "thundrcorp")
-- **Phonetic matching** — Soundex, Metaphone, or Double Metaphone for catching
-  sound-alike marks (e.g., "Hella" vs "Hela")
+- **Advanced phonetic matching** — Double Metaphone or phonetic n-grams for
+  higher recall than the current Soundex (which covers most cases)
 - **Weighting/scoring** — More nuanced risk scoring beyond the current three-tier
   system (exact match weight, prefix match, class distance)
 
@@ -20,15 +20,13 @@ scope boundaries. PRs for these items should open an issue for discussion first.
   unregistered marks in the same space
 - **TSDR real-time lookup** — Query `tsdrapi.uspto.gov` for individual case
   details (different API, different key)
-- **Official status codes table** — Download and parse
-  `Table1TrademarkStatusCodes_20250813.doc` for the definitive live/dead mapping
-  instead of the current range-based heuristic
+- **Status code descriptions** — Display the human-readable description from
+  Table 1 alongside the numeric code in search results
 
 ## Distribution
 
 - **Homebrew formula** — For macOS users
-- **Pre-built container images** — Automated CI/CD to build and push to quay.io
-  on tag
+- **Container image signing** — Sign images with cosign/sigstore before pushing
 
 ## Web UI
 
@@ -39,10 +37,9 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 
 ## Infrastructure
 
-- **CI/CD pipeline** — GitHub Actions for tests, linting, container builds
 - **Helm chart** — Parameterized OpenShift/Kubernetes deployment
-- **CycloneDX SBOM export** — Machine-readable SBOM in addition to the current
-  human-readable `SBOM.md`
+- **SBOM in release artifacts** — CycloneDX JSON is generated in CI; consider
+  attaching to GitHub releases automatically (partially done)
 - **Database backend alternatives** — PostgreSQL or DuckDB for multi-replica
   deployments where SQLite's single-writer limitation is a problem
 

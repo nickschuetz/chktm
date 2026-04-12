@@ -282,9 +282,10 @@ All commands support `--json` for machine-readable output. Exit codes:
 
 1. **Wordmark only.** Design marks, stylized marks, and image components are
    not searched.
-2. **Substring matching is narrow.** "thundercorp" will not match "thunder" or
-   "corp" alone, nor phonetic variants like "thundercrop". Sophisticated
-   trademark searches catch these.
+2. **Substring + phonetic matching.** Searches match on text (substring) and
+   sound (Soundex). "thundrcorp" will match "THUNDERCORP" phonetically. However,
+   individual components ("thunder", "corp") are only searched automatically in
+   `--report legal` mode. Advanced phonetic variants may still be missed.
 3. **US only.** No EU, UK, WIPO, or other jurisdictions.
 4. **Bulk data lag.** USPTO bulk data trails the live tmsearch UI by a few days.
    For very recent filings, also check

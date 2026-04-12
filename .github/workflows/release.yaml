@@ -1,0 +1,87 @@
+# SPDX-License-Identifier: Apache-2.0
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install and test
+        run: |
+          pip install -e .
+          pip install pytest ruff
+          ruff check src/ tests/
+          pytest -v
+
+  build-and-push-image:
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build container image
+        run: |
+          podman build -t quay.io/nickschuetz/chktm:${{ github.ref_name }} \
+                       -t quay.io/nickschuetz/chktm:latest \
+                       -f Containerfile .
+
+      - name: Login to quay.io
+        run: |
+          echo "${{ secrets.QUAY_PASSWORD }}" | \
+            podman login quay.io -u "${{ secrets.QUAY_USERNAME }}" --password-stdin
+
+      - name: Push image
+        run: |
+          podman push quay.io/nickschuetz/chktm:${{ github.ref_name }}
+          podman push quay.io/nickschuetz/chktm:latest
+
+  publish-pypi:
+    runs-on: ubuntu-latest
+    needs: test
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build package
+        run: |
+          pip install build
+          python -m build
+
+      - name: Publish to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+  sbom:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate CycloneDX SBOM
+        run: |
+          pip install -e . cyclonedx-bom
+          cyclonedx-py environment -o sbom.cdx.json --output-format json
+
+      - name: Upload SBOM to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: sbom.cdx.json

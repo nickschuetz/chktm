@@ -19,6 +19,7 @@ dependencies = [
     "uvicorn>=0.30",
     "mcp>=1.0",
     "fpdf2>=2.8",
+    "jellyfish>=1.0",
 ]
 
 [project.scripts]

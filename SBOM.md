@@ -16,6 +16,7 @@
 | [uvicorn](https://github.com/encode/uvicorn) | >=0.30 (pinned: 0.44.0) | BSD-3-Clause | ASGI server |
 | [mcp](https://github.com/modelcontextprotocol/python-sdk) | >=1.0 (pinned: 1.27.0) | MIT | Model Context Protocol server SDK |
 | [fpdf2](https://github.com/py-pdf/fpdf2) | >=2.8 (pinned: 2.8.7) | LGPL-3.0-only | PDF report generation (pure Python, no system deps) |
+| [jellyfish](https://github.com/jamesturk/jellyfish) | >=1.0 (pinned: 1.2.1) | MIT | Phonetic matching (Soundex) for sound-alike mark detection |
 
 ## Transitive Dependencies
 

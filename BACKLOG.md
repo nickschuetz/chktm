@@ -5,8 +5,8 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 
 ## Search improvements
 
-- **Fuzzy matching** — Levenshtein distance, n-gram similarity for catching
-  near-miss typos (e.g., "thundercorp" vs "thundrcorp")
+- **N-gram similarity** — Character n-gram matching for broader fuzzy recall
+  beyond the current Levenshtein + Soundex approach
 - **Advanced phonetic matching** — Double Metaphone or phonetic n-grams for
   higher recall than the current Soundex (which covers most cases)
 - **Weighting/scoring** — More nuanced risk scoring beyond the current three-tier
@@ -19,9 +19,7 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 - **Common-law usage checks** — Search Steam, itch.io, GitHub, app stores for
   unregistered marks in the same space
 - **TSDR real-time lookup** — Query `tsdrapi.uspto.gov` for individual case
-  details (different API, different key)
-- **Status code descriptions** — Display the human-readable description from
-  Table 1 alongside the numeric code in search results
+  details and most recent filings (different API, different key)
 
 ## Distribution
 
@@ -31,9 +29,7 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 ## Web UI
 
 - **Saved searches** — Persist search queries for monitoring over time
-- **Diff reports** — Compare results between runs to surface new conflicts
 - **Authentication** — OAuth proxy or basic auth for the web UI and MCP endpoints
-- **Rate limiting** — Per-client rate limiting on the web API
 
 ## Infrastructure
 

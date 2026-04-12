@@ -15,6 +15,7 @@ from mcp.server import FastMCP
 from chktm import __version__
 from chktm.config import resolve_data_dir
 from chktm.disclaimer import DISCLAIMER
+from chktm.diff import diff_reports, render_diff_json
 from chktm.report import render_json, render_legal_json
 from chktm.search import LegalReport, extract_components, search as run_search
 
@@ -216,6 +217,45 @@ def generate_legal_report(
         conn.close()
 
     return render_legal_json(report)
+
+
+@mcp.tool()
+def compare_searches(
+    old_report_json: str,
+    terms: list[str],
+    classes: list[int] | None = None,
+    include_dead: bool = False,
+) -> str:
+    """Compare a previous search result with a new search to find changes.
+
+    Shows new marks, removed marks, and risk tier changes since the last
+    search. Useful for trademark monitoring over time.
+
+    Args:
+        old_report_json: JSON string from a previous search_trademarks or
+                         generate_legal_report call.
+        terms: The same search terms to re-run for comparison.
+        classes: International class codes (default: [9, 41, 42]).
+        include_dead: Include dead marks in the comparison.
+
+    Returns:
+        JSON diff report with new_marks, removed_marks, and risk_changed
+        arrays for each search term.
+    """
+    if classes is None:
+        classes = [9, 41, 42]
+
+    old_data = json.loads(old_report_json)
+
+    conn = _get_conn()
+    try:
+        new_result = run_search(conn, terms, classes=classes, include_dead=include_dead)
+    finally:
+        conn.close()
+
+    new_data = json.loads(render_json(new_result))
+    diffs = diff_reports(old_data, new_data)
+    return render_diff_json(diffs)
 
 
 def create_app():

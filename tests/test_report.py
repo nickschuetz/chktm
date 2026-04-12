@@ -88,7 +88,8 @@ class TestJsonReport:
     def test_json_structure(self, db: sqlite3.Connection):
         result = search(db, ["testmark"], classes=[9])
         data = json.loads(render_json(result))
-        assert data["version"] == "0.1.0"
+        from chktm import __version__
+        assert data["version"] == __version__
         assert "timestamp" in data
         assert data["query"]["terms"] == ["testmark"]
         assert data["query"]["classes"] == [9]

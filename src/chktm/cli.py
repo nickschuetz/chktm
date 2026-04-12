@@ -742,6 +742,89 @@ def search(
 
 
 @app.command()
+def diff(
+    old_report: Annotated[
+        Path, typer.Argument(help="Path to previous JSON report file")
+    ],
+    terms: Annotated[
+        list[str], typer.Argument(help="One or more search terms to re-run")
+    ],
+    classes: Annotated[
+        str,
+        typer.Option("--classes", help="Comma-separated international class codes"),
+    ] = "9,41,42",
+    data_dir: Annotated[
+        Optional[Path],
+        typer.Option("--data-dir", help="Path to data directory"),
+    ] = None,
+    include_dead: Annotated[
+        bool,
+        typer.Option("--include-dead", help="Include dead/abandoned marks"),
+    ] = False,
+    json_output: Annotated[
+        bool, typer.Option("--json", help="Machine-readable JSON output")
+    ] = False,
+    out: Annotated[
+        Optional[Path],
+        typer.Option("--out", help="Write diff report to file"),
+    ] = None,
+) -> None:
+    """Compare a previous report with current search results.
+
+    Shows new marks, removed marks, and risk tier changes since the last
+    search. Useful for trademark monitoring over time.
+    """
+    import sqlite3
+
+    from chktm.diff import diff_reports, render_diff_json, render_diff_markdown
+    from chktm.report import render_json
+    from chktm.search import search as run_search
+
+    if not old_report.exists():
+        _error(f"Report file not found: {old_report}", json_output)
+
+    resolved = _data_dir(data_dir)
+    db = _db_path(resolved)
+    if not db.exists():
+        _error("No database found. Run 'chktm init' first.", json_output, EXIT_NO_DB)
+
+    try:
+        class_list = [int(c.strip()) for c in classes.split(",") if c.strip()]
+    except ValueError:
+        _error(f"Invalid --classes value: {classes!r}", json_output)
+
+    # Load old report.
+    import json as _json
+
+    old_data = _json.loads(old_report.read_text())
+
+    # Run new search.
+    conn = sqlite3.connect(str(db))
+    conn.execute("PRAGMA busy_timeout=5000")
+    try:
+        new_result = run_search(conn, terms, classes=class_list, include_dead=include_dead)
+    finally:
+        conn.close()
+
+    new_data = _json.loads(render_json(new_result))
+
+    # Compute diff.
+    diffs = diff_reports(old_data, new_data)
+
+    if json_output:
+        report_text = render_diff_json(diffs)
+    else:
+        report_text = render_diff_markdown(diffs)
+
+    if out:
+        out.write_text(report_text)
+        if not json_output:
+            console.print(f"Diff report written to [bold]{out}[/bold]")
+    else:
+        typer.echo(report_text)
+
+
+@app.command()
 def serve(
     data_dir: Annotated[
         Optional[Path],

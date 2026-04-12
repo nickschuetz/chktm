@@ -9,7 +9,7 @@ from pathlib import Path
 
 import re
 
-from chktm.schema import normalize, phonetic_code
+from chktm.schema import normalize, phonetic_code, status_description
 
 # Cap results per term to prevent unbounded memory/response size.
 _MAX_RESULTS = 1000
@@ -31,6 +31,7 @@ class Match:
     registration_number: str | None
     wordmark: str
     status_code: str | None
+    status_label: str
     is_live: bool
     filing_date: str | None
     registration_date: str | None
@@ -141,18 +142,19 @@ def search(
 
         term_result = TermResult(term=term)
 
-        # Query: find marks by normalized substring AND phonetic (Soundex) match.
+        # Query: find marks by normalized substring, phonetic (Soundex), and
+        # fuzzy (Levenshtein distance) matching.
         # Escape SQL LIKE wildcards (OWASP A03:2021).
         escaped = norm_term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
         pattern = f"%{escaped}%"
         soundex = phonetic_code(term)
 
-        # Combine substring + phonetic matches via UNION to deduplicate.
         _COLS = """serial_number, registration_number, wordmark,
                    status_code, is_live, filing_date, registration_date,
                    mark_drawing_code, owner_name, goods_services"""
         live_filter = "" if include_dead else " AND is_live = 1"
 
+        # Substring + phonetic matches (indexed, fast).
         rows = conn.execute(
             f"""SELECT {_COLS} FROM marks
                 WHERE (wordmark_normalized LIKE ? ESCAPE '\\'
@@ -161,6 +163,34 @@ def search(
                 LIMIT ?""",
             (pattern, soundex, _MAX_RESULTS),
         ).fetchall()
+
+        # Fuzzy matching: find near-misses via Levenshtein distance.
+        # Only practical for short terms (long terms have too many candidates).
+        # We search soundex candidates and filter by edit distance.
+        if len(norm_term) >= 3 and len(rows) < _MAX_RESULTS:
+            import jellyfish
+
+            max_dist = max(1, len(norm_term) // 4)  # ~25% edit distance
+            seen = {r[0] for r in rows}  # serials already matched
+
+            fuzzy_candidates = conn.execute(
+                f"""SELECT {_COLS}, wordmark_normalized FROM marks
+                    WHERE wordmark_soundex = ?
+                    {live_filter}
+                    LIMIT ?""",
+                (soundex, _MAX_RESULTS * 2),
+            ).fetchall()
+
+            for candidate in fuzzy_candidates:
+                if candidate[0] in seen:
+                    continue
+                cand_norm = candidate[10]  # wordmark_normalized
+                if abs(len(cand_norm) - len(norm_term)) > max_dist:
+                    continue
+                dist = jellyfish.levenshtein_distance(norm_term, cand_norm)
+                if dist <= max_dist:
+                    rows.append(candidate[:10])
+                    seen.add(candidate[0])
 
         # Batch-fetch class associations for all matched serials to avoid
         # N+1 queries (one per match). Uses chunked IN clauses.
@@ -195,6 +225,7 @@ def search(
                 registration_number=row[1],
                 wordmark=row[2],
                 status_code=row[3],
+                status_label=status_description(row[3]),
                 is_live=is_live,
                 filing_date=row[5],
                 registration_date=row[6],

@@ -8,6 +8,9 @@ from typing import Annotated
 
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.responses import HTMLResponse, JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from chktm import __version__
@@ -38,11 +41,16 @@ def _get_conn() -> sqlite3.Connection:
     return conn
 
 
+limiter = Limiter(key_func=get_remote_address)
+
 app = FastAPI(
     title="chktm",
     description="Screen proposed marks against the full US trademark corpus.",
     version=__version__,
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 
 class SecurityHeadersMiddleware(BaseHTTPMiddleware):
@@ -127,7 +135,9 @@ async def api_status() -> JSONResponse:
 
 
 @app.get("/api/search")
+@limiter.limit("30/minute")
 async def api_search(
+    request: Request,
     q: Annotated[str, Query(description="Search terms, space-separated")],
     classes: Annotated[
         str, Query(description="Comma-separated international class codes")

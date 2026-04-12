@@ -75,6 +75,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for live/dead determination. 169 codes parsed from the official document.
 - GitHub Actions CI/CD: test matrix (3 OSes x 3 Python versions), lint,
   container build + push to quay.io on tag, PyPI publish, CycloneDX SBOM
+- Status code descriptions from official Table 1 shown in search results
+  and reports (e.g., "700 — REGISTERED" instead of just "700")
+- Fuzzy matching via Levenshtein distance — catches near-miss typos that
+  substring and Soundex miss (e.g., 1-2 character differences)
+- Rate limiting on web API: 30 requests/minute per client via `slowapi`
+- `chktm diff` command — compare a previous JSON report with current search
+  results to show new, removed, and risk-changed marks
+- `compare_searches` MCP tool for agents to monitor trademark changes
+- `diff.py` module with Markdown and JSON diff rendering
 - 61 tests (up from 54)
 - `docs/testing-mcp.md` — Step-by-step MCP Inspector testing guide covering
   Streamable HTTP, SSE, stdio, and CLI modes on all platforms

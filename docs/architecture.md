@@ -144,6 +144,7 @@ deployable to OpenShift with a PVC-mounted database.
 ### `mcp_server.py` — MCP (Model Context Protocol) server
 - `search_trademarks` tool — search with terms, classes, include_dead parameters
 - `generate_legal_report` tool — attorney-ready report with automatic component analysis
+- `compare_searches` tool — diff two search runs for monitoring changes over time
 - `corpus_status` tool — check database state and freshness
 - Transports: stdio (local), SSE (`/mcp/sse/`), Streamable HTTP (`/mcp/`)
 - `create_app()` mounts MCP transports onto the FastAPI app for combined serving

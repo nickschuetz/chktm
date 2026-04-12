@@ -30,7 +30,7 @@ def _match_to_md(match: Match) -> str:
     lines = [
         f"#### {match.wordmark or '(no wordmark)'}",
         f"- Serial: {match.serial_number}  | Registration: {reg}",
-        f"- Status: {match.status_code} ({'live' if match.is_live else 'dead'})",
+        f"- Status: {match.status_code} — {match.status_label} ({'live' if match.is_live else 'dead'})",
         f"- Filed: {match.filing_date or 'unknown'}  | Registered: {reg_date}",
         f"- Owner: {match.owner_name or 'unknown'}",
         f"- Classes: {classes}",
@@ -47,6 +47,7 @@ def _match_to_dict(match: Match) -> dict[str, Any]:
         "registration_number": match.registration_number,
         "wordmark": match.wordmark,
         "status_code": match.status_code,
+        "status_label": match.status_label,
         "is_live": match.is_live,
         "filing_date": match.filing_date,
         "registration_date": match.registration_date,

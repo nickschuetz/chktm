@@ -228,6 +228,7 @@ Start `chktm serve`, then configure your MCP client:
 |------|-------------|
 | `search_trademarks` | Search for potential conflicts. Args: `terms`, `classes`, `include_dead` |
 | `generate_legal_report` | Attorney-ready report with component analysis. Args: `terms`, `classes` |
+| `compare_searches` | Diff two search runs — new, removed, risk-changed marks |
 | `corpus_status` | Check database status, record counts, last update date |
 
 ### Testing with MCP Inspector
@@ -270,6 +271,8 @@ chktm search <term> [<term> ...]                  # screen terms
               [--include-dead]
               [--json]
               [--report standard|legal]           # attorney-ready report (PDF if --out *.pdf)
+chktm diff <old-report.json> <term> [...]          # compare with previous results
+              [--classes 9,41,42] [--json]
 chktm status [--data-dir ./data] [--json]         # corpus stats
 chktm serve [--host 0.0.0.0] [--port 8000]       # web UI + MCP server
 chktm version [--json]

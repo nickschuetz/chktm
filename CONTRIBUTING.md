@@ -13,7 +13,7 @@ discussion will be asked to open an issue first.
 
 ### Prerequisites
 
-- Python 3.11+ (Linux, macOS, or Windows)
+- Python 3.11+ (Linux, macOS, or Windows — CI tests on Ubuntu, Windows, macOS, and Fedora 42/43)
 - Git
 - A free [USPTO ODP API key](https://data.uspto.gov/apis/getting-started)
   (only needed for `chktm init` / `chktm update`, not for development)

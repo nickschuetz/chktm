@@ -18,7 +18,7 @@ risk:
 - **LOW** — Dead/abandoned mark (shown only with `--include-dead`)
 
 chktm runs as a CLI, a web application, and an MCP server for AI agent access.
-It works on **Linux**, **macOS**, and **Windows**.
+It works on **Linux** (including Fedora/RHEL), **macOS**, and **Windows**.
 
 ## Quickstart
 

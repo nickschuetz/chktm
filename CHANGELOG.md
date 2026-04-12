@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: Added Fedora 42/43 container-based tests alongside Ubuntu, Windows, macOS
+
 ## [0.1.1] — 2026-04-12
 
 ### Added
@@ -73,7 +75,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `wordmark_soundex` column and index to the database.
 - Official USPTO status codes (Table 1) replace the range-based heuristic
   for live/dead determination. 169 codes parsed from the official document.
-- GitHub Actions CI/CD: test matrix (3 OSes x 3 Python versions), lint,
+- GitHub Actions CI/CD: test matrix (3 OSes x 3 Python versions + Fedora 42/43), lint,
   container build + push to quay.io on tag, PyPI publish, CycloneDX SBOM
 - Status code descriptions from official Table 1 shown in search results
   and reports (e.g., "700 — REGISTERED" instead of just "700")

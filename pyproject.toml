@@ -11,6 +11,15 @@ readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [{ name = "Nick Schuetz" }]
+
+[project.urls]
+Homepage = "https://github.com/nickschuetz/chktm"
+Documentation = "https://github.com/nickschuetz/chktm/blob/main/docs/usage-guide.md"
+Repository = "https://github.com/nickschuetz/chktm"
+"Bug Tracker" = "https://github.com/nickschuetz/chktm/issues"
+Changelog = "https://github.com/nickschuetz/chktm/blob/main/CHANGELOG.md"
+"MCP Testing" = "https://github.com/nickschuetz/chktm/blob/main/docs/testing-mcp.md"
+"Deployment Guide" = "https://github.com/nickschuetz/chktm/blob/main/docs/deployment.md"
 dependencies = [
     "typer>=0.12",
     "rich>=13",

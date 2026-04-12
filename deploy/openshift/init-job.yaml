@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0
+# One-time job to download and ingest the full USPTO trademark corpus.
+# This downloads ~22 GB and takes several hours due to USPTO rate limits.
+# Run this BEFORE starting the deployment.
+#
+# Tips:
+#   - Add --off-peak to the command for 3x faster downloads (10pm-5am EST)
+#   - Add --stream-ingest to skip writing XML to disk (lower I/O)
+#   - The job is resumable: if interrupted, re-create and it picks up
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: chktm-init
+  namespace: chktm
+  labels:
+    app.kubernetes.io/name: chktm
+    app.kubernetes.io/component: init
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 43200  # 12 hours max
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: chktm
+        app.kubernetes.io/component: init
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: chktm-init
+          image: quay.io/nickschuetz/chktm:latest
+          command: ["chktm", "init", "--data-dir", "/data"]
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          envFrom:
+            - secretRef:
+                name: chktm-api-key
+          env:
+            - name: CHKTM_DATA_DIR
+              value: /data
+          volumeMounts:
+            - name: data
+              mountPath: /data
+            - name: tmp
+              mountPath: /tmp
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: chktm-data
+        - name: tmp
+          emptyDir:
+            sizeLimit: 5Gi

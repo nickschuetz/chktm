@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chktm
+  labels:
+    app.kubernetes.io/name: chktm
+    app.kubernetes.io/part-of: chktm

@@ -1,0 +1,68 @@
+# SPDX-License-Identifier: Apache-2.0
+# Optional: CronJob to keep the corpus up-to-date with daily USPTO files.
+# Runs at 6 AM EST (11:00 UTC) Mon-Fri, after USPTO publishes daily data.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chktm-update
+  namespace: chktm
+  labels:
+    app.kubernetes.io/name: chktm
+    app.kubernetes.io/component: updater
+spec:
+  schedule: "0 11 * * 1-5"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 3600  # 1 hour max
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: chktm
+            app.kubernetes.io/component: updater
+        spec:
+          restartPolicy: OnFailure
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: chktm-update
+              image: quay.io/nickschuetz/chktm:latest
+              command: ["chktm", "update", "--data-dir", "/data"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                runAsNonRoot: true
+                capabilities:
+                  drop:
+                    - ALL
+              envFrom:
+                - secretRef:
+                    name: chktm-api-key
+              env:
+                - name: CHKTM_DATA_DIR
+                  value: /data
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+                - name: tmp
+                  mountPath: /tmp
+              resources:
+                requests:
+                  cpu: 250m
+                  memory: 512Mi
+                limits:
+                  cpu: "1"
+                  memory: 2Gi
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: chktm-data
+            - name: tmp
+              emptyDir:
+                sizeLimit: 1Gi

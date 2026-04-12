@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: chktm-data
+  namespace: chktm
+  labels:
+    app.kubernetes.io/name: chktm
+    app.kubernetes.io/component: storage
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      # The full USPTO corpus SQLite database is ~5 GB.
+      # Allow extra room for WAL files and temporary downloads during updates.
+      storage: 10Gi

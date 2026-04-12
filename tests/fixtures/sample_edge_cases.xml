@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<trademark-applications-daily>
+  <version>
+    <version-no>2.0</version-no>
+    <version-date>20041108</version-date>
+  </version>
+  <creation-datetime>202604100000</creation-datetime>
+  <application-information>
+    <file-segments>
+      <file-segment>TRMK</file-segment>
+      <action-keys>
+        <action-key>TX</action-key>
+        <!-- Record 1: Live mark with multiple classes and GS statements -->
+        <case-file>
+          <serial-number>99000001</serial-number>
+          <registration-number>1234567</registration-number>
+          <transaction-date>20260410</transaction-date>
+          <case-file-header>
+            <filing-date>20200115</filing-date>
+            <registration-date>20210601</registration-date>
+            <status-code>700</status-code>
+            <status-date>20210601</status-date>
+            <mark-identification>TESTMARK ALPHA</mark-identification>
+            <mark-drawing-code>4</mark-drawing-code>
+          </case-file-header>
+          <case-file-statements>
+            <case-file-statement>
+              <type-code>GS0091</type-code>
+              <text>Computer software for gaming</text>
+            </case-file-statement>
+            <case-file-statement>
+              <type-code>GS0411</type-code>
+              <text>Entertainment services, namely, providing online games</text>
+            </case-file-statement>
+            <case-file-statement>
+              <type-code>GS0412</type-code>
+              <text>Less goods text that should be skipped</text>
+            </case-file-statement>
+          </case-file-statements>
+          <classifications>
+            <classification>
+              <international-code>009</international-code>
+              <international-code>041</international-code>
+            </classification>
+          </classifications>
+          <case-file-owners>
+            <case-file-owner>
+              <entry-number>1</entry-number>
+              <party-type>10</party-type>
+              <party-name>Original Applicant Inc.</party-name>
+            </case-file-owner>
+            <case-file-owner>
+              <entry-number>2</entry-number>
+              <party-type>30</party-type>
+              <party-name>Current Owner LLC</party-name>
+            </case-file-owner>
+          </case-file-owners>
+        </case-file>
+        <!-- Record 2: Dead/abandoned mark -->
+        <case-file>
+          <serial-number>99000002</serial-number>
+          <registration-number>0000000</registration-number>
+          <transaction-date>20260410</transaction-date>
+          <case-file-header>
+            <filing-date>20190301</filing-date>
+            <registration-date>00000000</registration-date>
+            <status-code>602</status-code>
+            <status-date>20200115</status-date>
+            <mark-identification>DEADMARK BETA</mark-identification>
+            <mark-drawing-code>4</mark-drawing-code>
+          </case-file-header>
+          <case-file-statements>
+            <case-file-statement>
+              <type-code>GS0421</type-code>
+              <text>Software as a service</text>
+            </case-file-statement>
+          </case-file-statements>
+          <classifications>
+            <classification>
+              <international-code>042</international-code>
+            </classification>
+          </classifications>
+          <case-file-owners>
+            <case-file-owner>
+              <entry-number>1</entry-number>
+              <party-type>10</party-type>
+              <party-name>Failed Startup Co.</party-name>
+            </case-file-owner>
+          </case-file-owners>
+        </case-file>
+        <!-- Record 3: Mark with no wordmark (empty) -->
+        <case-file>
+          <serial-number>99000003</serial-number>
+          <registration-number>0000000</registration-number>
+          <transaction-date>20260410</transaction-date>
+          <case-file-header>
+            <filing-date>20220501</filing-date>
+            <registration-date>00000000</registration-date>
+            <status-code>200</status-code>
+            <status-date>20220601</status-date>
+            <mark-identification></mark-identification>
+            <mark-drawing-code>5</mark-drawing-code>
+          </case-file-header>
+          <classifications>
+            <classification>
+              <international-code>025</international-code>
+            </classification>
+          </classifications>
+          <case-file-owners>
+            <case-file-owner>
+              <entry-number>1</entry-number>
+              <party-type>10</party-type>
+              <party-name>Design Only Corp.</party-name>
+            </case-file-owner>
+          </case-file-owners>
+        </case-file>
+        <!-- Record 4: Expired mark (status 900+) -->
+        <case-file>
+          <serial-number>99000004</serial-number>
+          <registration-number>0555555</registration-number>
+          <transaction-date>20260410</transaction-date>
+          <case-file-header>
+            <filing-date>19950101</filing-date>
+            <registration-date>19960615</registration-date>
+            <status-code>900</status-code>
+            <status-date>20100101</status-date>
+            <mark-identification>EXPIREDMARK GAMMA</mark-identification>
+            <mark-drawing-code>1</mark-drawing-code>
+          </case-file-header>
+          <case-file-statements>
+            <case-file-statement>
+              <type-code>GS0351</type-code>
+              <text>Advertising services</text>
+            </case-file-statement>
+          </case-file-statements>
+          <classifications>
+            <classification>
+              <international-code>035</international-code>
+            </classification>
+          </classifications>
+          <case-file-owners>
+            <case-file-owner>
+              <entry-number>1</entry-number>
+              <party-type>10</party-type>
+              <party-name>Old Business Inc.</party-name>
+            </case-file-owner>
+          </case-file-owners>
+        </case-file>
+      </action-keys>
+    </file-segments>
+  </application-information>
+</trademark-applications-daily>

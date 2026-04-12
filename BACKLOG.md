@@ -26,7 +26,6 @@ scope boundaries. PRs for these items should open an issue for discussion first.
 
 ## Distribution
 
-- **PyPI publishing** — `pip install chktm` instead of `pipx install git+...`
 - **Homebrew formula** — For macOS users
 - **Pre-built container images** — Automated CI/CD to build and push to quay.io
   on tag

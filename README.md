@@ -32,7 +32,7 @@ It works on **Linux**, **macOS**, and **Windows**.
 **All platforms:**
 
 ```bash
-pipx install git+https://github.com/nickschuetz/chktm.git
+pip install chktm
 ```
 
 Or clone and install in editable mode:

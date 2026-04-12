@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from chktm.ingest import ingest_file
-from chktm.schema import init_db
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -26,9 +25,7 @@ class TestIngestEdgeCases:
         ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
         conn = sqlite3.connect(str(db_path))
         conn.row_factory = sqlite3.Row
-        row = conn.execute(
-            "SELECT * FROM marks WHERE serial_number = '99000001'"
-        ).fetchone()
+        row = conn.execute("SELECT * FROM marks WHERE serial_number = '99000001'").fetchone()
         assert row is not None
         assert row["wordmark"] == "TESTMARK ALPHA"
         assert row["wordmark_normalized"] == "testmarkalpha"
@@ -43,9 +40,7 @@ class TestIngestEdgeCases:
     def test_owner_highest_party_type(self, db_path: Path):
         ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
         conn = sqlite3.connect(str(db_path))
-        row = conn.execute(
-            "SELECT owner_name FROM marks WHERE serial_number = '99000001'"
-        ).fetchone()
+        row = conn.execute("SELECT owner_name FROM marks WHERE serial_number = '99000001'").fetchone()
         # party-type 30 > 10, so "Current Owner LLC" should be selected
         assert row[0] == "Current Owner LLC"
         conn.close()
@@ -63,9 +58,7 @@ class TestIngestEdgeCases:
         """GS qualifier '2' (less-goods) should be skipped."""
         ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
         conn = sqlite3.connect(str(db_path))
-        row = conn.execute(
-            "SELECT goods_services FROM marks WHERE serial_number = '99000001'"
-        ).fetchone()
+        row = conn.execute("SELECT goods_services FROM marks WHERE serial_number = '99000001'").fetchone()
         gs = row[0]
         assert "Computer software for gaming" in gs
         assert "Entertainment services" in gs
@@ -86,9 +79,7 @@ class TestIngestEdgeCases:
     def test_expired_mark(self, db_path: Path):
         ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
         conn = sqlite3.connect(str(db_path))
-        row = conn.execute(
-            "SELECT is_live, status_code FROM marks WHERE serial_number = '99000004'"
-        ).fetchone()
+        row = conn.execute("SELECT is_live, status_code FROM marks WHERE serial_number = '99000004'").fetchone()
         assert row[0] == 0  # is_live (status 900)
         assert row[1] == "900"
         conn.close()
@@ -96,9 +87,7 @@ class TestIngestEdgeCases:
     def test_empty_wordmark_still_ingested(self, db_path: Path):
         ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
         conn = sqlite3.connect(str(db_path))
-        row = conn.execute(
-            "SELECT wordmark FROM marks WHERE serial_number = '99000003'"
-        ).fetchone()
+        row = conn.execute("SELECT wordmark FROM marks WHERE serial_number = '99000003'").fetchone()
         assert row is not None
         assert row[0] == ""
         conn.close()
@@ -127,8 +116,6 @@ class TestIngestRealData:
         # Every record should have a serial number and at least one class
         serials = conn.execute("SELECT serial_number FROM marks").fetchall()
         assert len(serials) == 5
-        class_count = conn.execute(
-            "SELECT COUNT(DISTINCT serial_number) FROM mark_classes"
-        ).fetchone()[0]
+        class_count = conn.execute("SELECT COUNT(DISTINCT serial_number) FROM mark_classes").fetchone()[0]
         assert class_count >= 1
         conn.close()

@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Download USPTO trademark bulk data from the Open Data Portal API."""
+
 from __future__ import annotations
 
 import logging
@@ -16,14 +17,14 @@ from urllib.request import Request, urlopen
 logger = logging.getLogger(__name__)
 
 # Product identifiers on the ODP.
-PRODUCT_ANNUAL = "TRTYRAP"   # Annual backfile (Apr 1884 – Dec 2025)
-PRODUCT_DAILY = "TRTDXFAP"   # Daily applications (current year)
+PRODUCT_ANNUAL = "TRTYRAP"  # Annual backfile (Apr 1884 – Dec 2025)
+PRODUCT_DAILY = "TRTDXFAP"  # Daily applications (current year)
 
 API_BASE = "https://api.uspto.gov/api/v1/datasets/products"
 
 # Rate limiting: 4 ZIP downloads per minute during business hours,
 # 12/min off-peak (10pm–5am EST).
-RATE_NORMAL = 16.0   # seconds between downloads (3.75 req/min)
+RATE_NORMAL = 16.0  # seconds between downloads (3.75 req/min)
 RATE_OFF_PEAK = 5.5  # seconds between downloads (~11 req/min)
 
 # Retry configuration for transient errors.
@@ -34,6 +35,7 @@ _RETRY_BACKOFF = [2, 4, 8]  # seconds
 @dataclass
 class RemoteFile:
     """Metadata for a single file in a product listing."""
+
     file_name: str
     file_size: int
     download_uri: str
@@ -61,9 +63,7 @@ def _api_get(url: str) -> bytes:
             return resp.read()
     except HTTPError as e:
         if e.code == 429:
-            raise RuntimeError(
-                "Rate limited by USPTO API (HTTP 429). Wait a minute and retry."
-            ) from e
+            raise RuntimeError("Rate limited by USPTO API (HTTP 429). Wait a minute and retry.") from e
         raise RuntimeError(f"USPTO API error: HTTP {e.code} for {url}") from e
     except URLError as e:
         raise RuntimeError(f"Network error reaching USPTO API: {e}") from e
@@ -116,13 +116,15 @@ def list_product_files(product_id: str) -> list[RemoteFile]:
 
     result = []
     for f in files:
-        result.append(RemoteFile(
-            file_name=f["fileName"],
-            file_size=f.get("fileSize", 0),
-            download_uri=f["fileDownloadURI"],
-            from_date=f.get("fileDataFromDate", ""),
-            to_date=f.get("fileDataToDate", ""),
-        ))
+        result.append(
+            RemoteFile(
+                file_name=f["fileName"],
+                file_size=f.get("fileSize", 0),
+                download_uri=f["fileDownloadURI"],
+                from_date=f.get("fileDataFromDate", ""),
+                to_date=f.get("fileDataToDate", ""),
+            )
+        )
     return result
 
 
@@ -165,7 +167,10 @@ def download_file(
             wait = _RETRY_BACKOFF[min(attempt - 1, len(_RETRY_BACKOFF) - 1)]
             logger.warning(
                 "Retry %d/%d for %s after %ds",
-                attempt, retries, remote.file_name, wait,
+                attempt,
+                retries,
+                remote.file_name,
+                wait,
             )
             time.sleep(wait)
 
@@ -192,8 +197,7 @@ def download_file(
                 if actual != remote.file_size:
                     dest.unlink(missing_ok=True)
                     last_error = RuntimeError(
-                        f"Size mismatch for {remote.file_name}: "
-                        f"expected {remote.file_size}, got {actual}"
+                        f"Size mismatch for {remote.file_name}: expected {remote.file_size}, got {actual}"
                     )
                     continue  # retry
 
@@ -213,19 +217,14 @@ def download_file(
                 last_error = e
                 continue
             # Client error (4xx except 429) — don't retry.
-            raise RuntimeError(
-                f"Failed to download {remote.file_name}: HTTP {e.code}"
-            ) from e
+            raise RuntimeError(f"Failed to download {remote.file_name}: HTTP {e.code}") from e
 
         except (URLError, OSError, TimeoutError) as e:
             dest.unlink(missing_ok=True)
             last_error = e
             continue
 
-    raise RuntimeError(
-        f"Failed to download {remote.file_name} after {retries + 1} attempts: "
-        f"{last_error}"
-    )
+    raise RuntimeError(f"Failed to download {remote.file_name} after {retries + 1} attempts: {last_error}")
 
 
 def extract_zip(zip_path: Path, dest_dir: Path) -> list[Path]:
@@ -319,9 +318,7 @@ def download_product_files(
             time.sleep(rate_limit - elapsed)
 
         last_download_time = time.monotonic()
-        local_path = download_file(
-            remote, dest_dir, on_progress=on_file_progress
-        )
+        local_path = download_file(remote, dest_dir, on_progress=on_file_progress)
 
         if on_file_done:
             on_file_done(remote, local_path)

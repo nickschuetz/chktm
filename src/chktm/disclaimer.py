@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Single source of truth for the chktm legal disclaimer."""
+
 from __future__ import annotations
 
 DISCLAIMER = (

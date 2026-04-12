@@ -1,7 +1,13 @@
 # SPDX-License-Identifier: Apache-2.0
 from __future__ import annotations
 
-from chktm.schema import is_live, normalize, parse_date, parse_registration_number, phonetic_code
+from chktm.schema import (
+    is_live,
+    normalize,
+    parse_date,
+    parse_registration_number,
+    phonetic_code,
+)
 
 
 class TestNormalize:

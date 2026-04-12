@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """FastAPI web application for chktm — lightweight search UI and JSON API."""
+
 from __future__ import annotations
 
 import sqlite3
@@ -66,9 +67,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-        response.headers["Permissions-Policy"] = (
-            "camera=(), microphone=(), geolocation=()"
-        )
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         # CSP: inline styles needed for the search UI; no external scripts.
         response.headers["Content-Security-Policy"] = (
             "default-src 'self'; "
@@ -78,9 +77,7 @@ class SecurityHeadersMiddleware(BaseHTTPMiddleware):
             "connect-src 'self'; "
             "frame-ancestors 'none'"
         )
-        response.headers["Strict-Transport-Security"] = (
-            "max-age=31536000; includeSubDomains"
-        )
+        response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
         response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -106,32 +103,26 @@ async def api_status() -> JSONResponse:
         )
     try:
         total = conn.execute("SELECT COUNT(*) FROM marks").fetchone()[0]
-        live = conn.execute(
-            "SELECT COUNT(*) FROM marks WHERE is_live = 1"
-        ).fetchone()[0]
-        last_updated = conn.execute(
-            "SELECT value FROM meta WHERE key = 'last_update_date'"
-        ).fetchone()
-        min_date = conn.execute(
-            "SELECT MIN(filing_date) FROM marks WHERE filing_date IS NOT NULL"
-        ).fetchone()[0]
-        max_date = conn.execute(
-            "SELECT MAX(filing_date) FROM marks WHERE filing_date IS NOT NULL"
-        ).fetchone()[0]
+        live = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
+        last_updated = conn.execute("SELECT value FROM meta WHERE key = 'last_update_date'").fetchone()
+        min_date = conn.execute("SELECT MIN(filing_date) FROM marks WHERE filing_date IS NOT NULL").fetchone()[0]
+        max_date = conn.execute("SELECT MAX(filing_date) FROM marks WHERE filing_date IS NOT NULL").fetchone()[0]
         db_size = _db_path().stat().st_size
     finally:
         conn.close()
 
-    return JSONResponse({
-        "version": __version__,
-        "database_exists": True,
-        "total_marks": total,
-        "live_marks": live,
-        "dead_marks": total - live,
-        "last_updated": last_updated[0] if last_updated else None,
-        "coverage": {"from": min_date, "to": max_date},
-        "db_size_bytes": db_size,
-    })
+    return JSONResponse(
+        {
+            "version": __version__,
+            "database_exists": True,
+            "total_marks": total,
+            "live_marks": live,
+            "dead_marks": total - live,
+            "last_updated": last_updated[0] if last_updated else None,
+            "coverage": {"from": min_date, "to": max_date},
+            "db_size_bytes": db_size,
+        }
+    )
 
 
 @app.get("/api/search")
@@ -139,12 +130,8 @@ async def api_status() -> JSONResponse:
 async def api_search(
     request: Request,
     q: Annotated[str, Query(description="Search terms, space-separated")],
-    classes: Annotated[
-        str, Query(description="Comma-separated international class codes")
-    ] = "9,41,42",
-    include_dead: Annotated[
-        bool, Query(description="Include dead/abandoned marks")
-    ] = False,
+    classes: Annotated[str, Query(description="Comma-separated international class codes")] = "9,41,42",
+    include_dead: Annotated[bool, Query(description="Include dead/abandoned marks")] = False,
 ) -> JSONResponse:
     """Search trademarks and return JSON results."""
     # Input validation (OWASP A04:2021).
@@ -166,13 +153,9 @@ async def api_search(
     try:
         class_list = [int(c.strip()) for c in classes.split(",") if c.strip()]
     except ValueError:
-        return JSONResponse(
-            {"error": f"Invalid classes: {classes!r}"}, status_code=400
-        )
+        return JSONResponse({"error": f"Invalid classes: {classes!r}"}, status_code=400)
     if not all(1 <= c <= 45 for c in class_list):
-        return JSONResponse(
-            {"error": "Classes must be between 1 and 45"}, status_code=400
-        )
+        return JSONResponse({"error": "Classes must be between 1 and 45"}, status_code=400)
     if len(class_list) > _MAX_CLASSES:
         return JSONResponse(
             {"error": f"Too many classes (max {_MAX_CLASSES})"},
@@ -195,7 +178,8 @@ async def api_search(
 
 
 # Inline HTML template — keeps the deployment simple with zero static file deps.
-_INDEX_HTML = """\
+_INDEX_HTML = (
+    """\
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -255,7 +239,9 @@ _INDEX_HTML = """\
 </div>
 <div id="status" class="status"></div>
 <div id="results"></div>
-<div class="disclaimer">""" + DISCLAIMER + """</div>
+<div class="disclaimer">"""
+    + DISCLAIMER
+    + """</div>
 
 <script>
 const statusEl = document.getElementById('status');
@@ -327,3 +313,4 @@ function esc(s) {
 </body>
 </html>
 """
+)

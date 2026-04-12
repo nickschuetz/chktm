@@ -19,9 +19,7 @@ def db(tmp_path: Path) -> sqlite3.Connection:
     ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
     conn = sqlite3.connect(str(db_path))
     # Set a fake last_update_date for corpus metadata.
-    conn.execute(
-        "INSERT OR REPLACE INTO meta(key, value) VALUES ('last_update_date', '2026-04-10')"
-    )
+    conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('last_update_date', '2026-04-10')")
     conn.commit()
     yield conn
     conn.close()
@@ -78,9 +76,7 @@ class TestSearch:
 
     def test_multiple_terms(self, db: sqlite3.Connection):
         """Multiple terms each get their own TermResult."""
-        result = search(
-            db, ["testmark", "deadmark"], classes=[9], include_dead=True
-        )
+        result = search(db, ["testmark", "deadmark"], classes=[9], include_dead=True)
         assert len(result.term_results) == 2
         assert result.term_results[0].term == "testmark"
         assert result.term_results[1].term == "deadmark"
@@ -96,9 +92,7 @@ class TestSearch:
         assert len(result.term_results[0].high) == 1
 
     def test_summary_counts(self, db: sqlite3.Connection):
-        result = search(
-            db, ["testmark", "deadmark"], classes=[9], include_dead=True
-        )
+        result = search(db, ["testmark", "deadmark"], classes=[9], include_dead=True)
         assert result.total_high == 1
         assert result.total_medium == 0
         assert result.total_low == 1

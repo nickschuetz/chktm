@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Report rendering: Markdown, JSON, and PDF output for search results."""
+
 from __future__ import annotations
 
 import json
@@ -77,15 +78,11 @@ def render_markdown(result: SearchResult) -> str:
         "",
         "## Summary",
         "",
-        f"Searched {len(result.terms)} term(s) against "
-        f"{result.total_active_marks:,} active marks.",
+        f"Searched {len(result.terms)} term(s) against {result.total_active_marks:,} active marks.",
     ]
 
     if result.include_dead:
-        lines.append(
-            f"Found: {result.total_high} HIGH, {result.total_medium} MEDIUM, "
-            f"{result.total_low} LOW"
-        )
+        lines.append(f"Found: {result.total_high} HIGH, {result.total_medium} MEDIUM, {result.total_low} LOW")
     else:
         lines.append(
             f"Found: {result.total_high} HIGH, {result.total_medium} MEDIUM, "
@@ -114,13 +111,15 @@ def render_markdown(result: SearchResult) -> str:
                     lines.append("")
                     lines.append(_match_to_md(match))
 
-    lines.extend([
-        "",
-        "## Disclaimer",
-        "",
-        DISCLAIMER,
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Disclaimer",
+            "",
+            DISCLAIMER,
+            "",
+        ]
+    )
 
     return "\n".join(lines)
 
@@ -203,9 +202,7 @@ def render_legal_markdown(report: LegalReport) -> str:
     total_exact = exact.total_high + exact.total_medium + exact.total_low
 
     if total_exact == 0:
-        lines.append(
-            "### Result: No exact matches found."
-        )
+        lines.append("### Result: No exact matches found.")
         lines.append("")
         lines.append(
             "No existing US trademark registrations or pending applications "
@@ -214,26 +211,20 @@ def render_legal_markdown(report: LegalReport) -> str:
         )
     else:
         lines.append(
-            f"### Result: {exact.total_high} HIGH, {exact.total_medium} MEDIUM, "
-            f"{exact.total_low} LOW matches found."
+            f"### Result: {exact.total_high} HIGH, {exact.total_medium} MEDIUM, {exact.total_low} LOW matches found."
         )
         lines.append("")
         if exact.total_high > 0:
             lines.append(
-                "**Potential conflicts identified.** Review the HIGH-risk matches "
-                "below carefully with your attorney."
+                "**Potential conflicts identified.** Review the HIGH-risk matches below carefully with your attorney."
             )
         else:
             lines.append(
-                "No marks in the same classes match exactly, but MEDIUM-risk "
-                "matches in other classes were found."
+                "No marks in the same classes match exactly, but MEDIUM-risk matches in other classes were found."
             )
 
     if report.component_searches:
-        total_component = sum(
-            sr.total_high + sr.total_medium
-            for sr in report.component_searches.values()
-        )
+        total_component = sum(sr.total_high + sr.total_medium for sr in report.component_searches.values())
         if total_component > 0:
             lines.append("")
             lines.append(
@@ -243,13 +234,15 @@ def render_legal_markdown(report: LegalReport) -> str:
             )
 
     # Section 2: Exact search results
-    lines.extend([
-        "",
-        "## 2. Exact Search Results",
-        "",
-        "| Search Term | HIGH | MEDIUM | LOW | Total |",
-        "|-------------|------|--------|-----|-------|",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 2. Exact Search Results",
+            "",
+            "| Search Term | HIGH | MEDIUM | LOW | Total |",
+            "|-------------|------|--------|-----|-------|",
+        ]
+    )
     for tr in exact.term_results:
         h = len(tr.high)
         m = len(tr.medium)
@@ -275,21 +268,20 @@ def render_legal_markdown(report: LegalReport) -> str:
 
     # Section 3: Component analysis
     if report.component_searches:
-        lines.extend([
-            "",
-            "## 3. Component Analysis",
-            "",
-            "The following broader searches were run on individual word "
-            "components of the proposed mark to identify marks that a trademark "
-            "examiner or opposer could potentially cite.",
-            "",
-        ])
+        lines.extend(
+            [
+                "",
+                "## 3. Component Analysis",
+                "",
+                "The following broader searches were run on individual word "
+                "components of the proposed mark to identify marks that a trademark "
+                "examiner or opposer could potentially cite.",
+                "",
+            ]
+        )
         for component, sr in report.component_searches.items():
             total_c = sr.total_high + sr.total_medium + sr.total_low
-            lines.append(
-                f"### Component: \"{component}\" ({total_c} total matches, "
-                f"{sr.total_high} HIGH)"
-            )
+            lines.append(f'### Component: "{component}" ({total_c} total matches, {sr.total_high} HIGH)')
             lines.append("")
 
             if sr.total_high == 0 and sr.total_medium == 0:
@@ -306,98 +298,78 @@ def render_legal_markdown(report: LegalReport) -> str:
                 owner_groups = _group_by_owner(high_matches)
 
                 # Show owners with multiple registrations first (more significant)
-                for owner, marks in sorted(
-                    owner_groups.items(), key=lambda x: -len(x[1])
-                ):
+                for owner, marks in sorted(owner_groups.items(), key=lambda x: -len(x[1])):
                     if len(marks) >= 2:
-                        lines.append(
-                            f"**{owner}** ({len(marks)} registrations):"
-                        )
+                        lines.append(f"**{owner}** ({len(marks)} registrations):")
                         lines.append("")
-                        lines.append(
-                            "| Serial | Mark | Classes | Goods/Services |"
-                        )
-                        lines.append(
-                            "|--------|------|---------|----------------|"
-                        )
+                        lines.append("| Serial | Mark | Classes | Goods/Services |")
+                        lines.append("|--------|------|---------|----------------|")
                         for m in marks:
                             gs = _truncate(m.goods_services, 80)
                             cls = ", ".join(str(c) for c in m.classes)
-                            lines.append(
-                                f"| {m.serial_number} | {m.wordmark} "
-                                f"| {cls} | {gs} |"
-                            )
+                            lines.append(f"| {m.serial_number} | {m.wordmark} | {cls} | {gs} |")
                         lines.append("")
 
                 # Show single-registration owners as a summary table
-                singles = [
-                    m
-                    for owner, marks in owner_groups.items()
-                    if len(marks) == 1
-                    for m in marks
-                ]
+                singles = [m for owner, marks in owner_groups.items() if len(marks) == 1 for m in marks]
                 if singles:
-                    lines.append(
-                        f"**Other HIGH-risk marks** ({len(singles)}):"
-                    )
+                    lines.append(f"**Other HIGH-risk marks** ({len(singles)}):")
                     lines.append("")
                     lines.append("| Serial | Mark | Owner | Classes |")
                     lines.append("|--------|------|-------|---------|")
                     for m in singles[:25]:  # Cap at 25 to keep report readable
                         cls = ", ".join(str(c) for c in m.classes)
-                        lines.append(
-                            f"| {m.serial_number} | {m.wordmark} "
-                            f"| {m.owner_name or 'Unknown'} | {cls} |"
-                        )
+                        lines.append(f"| {m.serial_number} | {m.wordmark} | {m.owner_name or 'Unknown'} | {cls} |")
                     if len(singles) > 25:
-                        lines.append(
-                            f"| ... | *{len(singles) - 25} more* | | |"
-                        )
+                        lines.append(f"| ... | *{len(singles) - 25} more* | | |")
                     lines.append("")
 
     # Section 4: Limitations
-    lines.extend([
-        "",
-        "## 4. Limitations",
-        "",
-        "1. **Substring matching only.** No phonetic, visual, or conceptual "
-        "similarity analysis.",
-        "2. **US federal only.** State registrations, common-law marks, and "
-        "international registrations not covered.",
-        "3. **Bulk data lag.** Data may trail the live USPTO TSDR system by "
-        "1-3 days.",
-        "4. **No design mark analysis.** Image/logo marks are not searched.",
-        "5. **No likelihood-of-confusion analysis.** Risk tiers are based on "
-        "text matching and class overlap only, not the multi-factor DuPont test.",
-        "",
-    ])
+    lines.extend(
+        [
+            "",
+            "## 4. Limitations",
+            "",
+            "1. **Substring matching only.** No phonetic, visual, or conceptual similarity analysis.",
+            "2. **US federal only.** State registrations, common-law marks, and "
+            "international registrations not covered.",
+            "3. **Bulk data lag.** Data may trail the live USPTO TSDR system by 1-3 days.",
+            "4. **No design mark analysis.** Image/logo marks are not searched.",
+            "5. **No likelihood-of-confusion analysis.** Risk tiers are based on "
+            "text matching and class overlap only, not the multi-factor DuPont test.",
+            "",
+        ]
+    )
 
     # Section 5: Recommended next steps
-    lines.extend([
-        "## 5. Recommended Next Steps",
-        "",
-        "1. **Review high-risk matches** with a trademark attorney, focusing "
-        "on goods/services overlap and the strength of existing marks.",
-        "2. **Run a comprehensive professional search** (e.g., Thomson CompuMark, "
-        "Corsearch) covering phonetic matching, design marks, common-law sources, "
-        "and international databases.",
-        "3. **Check tmsearch.uspto.gov** for filings in the last 1-3 days not "
-        "yet in the bulk data.",
-        "4. **Consider filing strategy** if clearance is given:",
-        f"   - Classes: {classes_str}",
-        "   - Filing basis: Section 1(b) Intent to Use or Section 1(a) Use in Commerce",
-        "   - Filing method: TEAS Plus ($250/class) or TEAS Standard ($350/class)",
-        "   - An attorney can draft goods/services descriptions with appropriate scope.",
-        "",
-    ])
+    lines.extend(
+        [
+            "## 5. Recommended Next Steps",
+            "",
+            "1. **Review high-risk matches** with a trademark attorney, focusing "
+            "on goods/services overlap and the strength of existing marks.",
+            "2. **Run a comprehensive professional search** (e.g., Thomson CompuMark, "
+            "Corsearch) covering phonetic matching, design marks, common-law sources, "
+            "and international databases.",
+            "3. **Check tmsearch.uspto.gov** for filings in the last 1-3 days not yet in the bulk data.",
+            "4. **Consider filing strategy** if clearance is given:",
+            f"   - Classes: {classes_str}",
+            "   - Filing basis: Section 1(b) Intent to Use or Section 1(a) Use in Commerce",
+            "   - Filing method: TEAS Plus ($250/class) or TEAS Standard ($350/class)",
+            "   - An attorney can draft goods/services descriptions with appropriate scope.",
+            "",
+        ]
+    )
 
     # Disclaimer
-    lines.extend([
-        "---",
-        "",
-        f"*Generated by chktm v{__version__}. {DISCLAIMER}*",
-        "",
-    ])
+    lines.extend(
+        [
+            "---",
+            "",
+            f"*Generated by chktm v{__version__}. {DISCLAIMER}*",
+            "",
+        ]
+    )
 
     return "\n".join(lines)
 
@@ -431,7 +403,10 @@ def render_legal_json(report: LegalReport) -> str:
     }
 
     for tr in report.exact_search.term_results:
-        term_data = {"term": tr.term, "matches": [_match_to_dict(m) for m in tr.matches]}
+        term_data = {
+            "term": tr.term,
+            "matches": [_match_to_dict(m) for m in tr.matches],
+        }
         data["exact_search"]["results"].append(term_data)
 
     for component, sr in report.component_searches.items():
@@ -479,9 +454,7 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
     pdf.set_font("Helvetica", "B", 20)
     pdf.cell(0, 12, "Trademark Screening Report", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("Helvetica", "", 14)
-    pdf.cell(
-        0, 8, report.proposed_mark.upper(), new_x="LMARGIN", new_y="NEXT"
-    )
+    pdf.cell(0, 8, report.proposed_mark.upper(), new_x="LMARGIN", new_y="NEXT")
     pdf.ln(4)
 
     # Metadata
@@ -491,14 +464,11 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
     pdf.cell(
         0,
         5,
-        f"Corpus: {report.corpus_total:,} marks ({report.corpus_live:,} live)"
-        f" as of {report.corpus_date or 'unknown'}",
+        f"Corpus: {report.corpus_total:,} marks ({report.corpus_live:,} live) as of {report.corpus_date or 'unknown'}",
         new_x="LMARGIN",
         new_y="NEXT",
     )
-    pdf.cell(
-        0, 5, f"Tool: chktm v{__version__}", new_x="LMARGIN", new_y="NEXT"
-    )
+    pdf.cell(0, 5, f"Tool: chktm v{__version__}", new_x="LMARGIN", new_y="NEXT")
     pdf.set_text_color(0, 0, 0)
     pdf.ln(4)
 
@@ -528,9 +498,7 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
     if total_exact == 0:
         pdf.set_font("Helvetica", "B", 11)
         pdf.set_text_color(0, 128, 0)
-        pdf.cell(
-            0, 7, "Result: No exact matches found.", new_x="LMARGIN", new_y="NEXT"
-        )
+        pdf.cell(0, 7, "Result: No exact matches found.", new_x="LMARGIN", new_y="NEXT")
         pdf.set_text_color(0, 0, 0)
         pdf.set_font("Helvetica", "", 10)
         pdf.multi_cell(
@@ -545,18 +513,14 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
         pdf.cell(
             0,
             7,
-            f"Result: {exact.total_high} HIGH, {exact.total_medium} MEDIUM, "
-            f"{exact.total_low} LOW matches found.",
+            f"Result: {exact.total_high} HIGH, {exact.total_medium} MEDIUM, {exact.total_low} LOW matches found.",
             new_x="LMARGIN",
             new_y="NEXT",
         )
         pdf.set_text_color(0, 0, 0)
 
     if report.component_searches:
-        total_comp = sum(
-            sr.total_high + sr.total_medium
-            for sr in report.component_searches.values()
-        )
+        total_comp = sum(sr.total_high + sr.total_medium for sr in report.component_searches.values())
         if total_comp > 0:
             pdf.ln(3)
             pdf.set_font("Helvetica", "", 10)
@@ -578,9 +542,7 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
 
     for tr in exact.term_results:
         h, m, lo = len(tr.high), len(tr.medium), len(tr.low)
-        _pdf_table_row(
-            pdf, [tr.term, str(h), str(m), str(lo), str(h + m + lo)], col_widths
-        )
+        _pdf_table_row(pdf, [tr.term, str(h), str(m), str(lo), str(h + m + lo)], col_widths)
     pdf.ln(4)
 
     if total_exact > 0:
@@ -626,17 +588,13 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
 
             if not high_matches:
                 pdf.set_font("Helvetica", "I", 9)
-                pdf.cell(
-                    0, 5, "No HIGH-risk matches.", new_x="LMARGIN", new_y="NEXT"
-                )
+                pdf.cell(0, 5, "No HIGH-risk matches.", new_x="LMARGIN", new_y="NEXT")
                 pdf.ln(4)
                 continue
 
             owner_groups = _group_by_owner(high_matches)
 
-            for owner, marks in sorted(
-                owner_groups.items(), key=lambda x: -len(x[1])
-            ):
+            for owner, marks in sorted(owner_groups.items(), key=lambda x: -len(x[1])):
                 if len(marks) < 2:
                     continue
                 pdf.set_font("Helvetica", "B", 9)
@@ -648,21 +606,14 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
                     new_y="NEXT",
                 )
                 cw = [25, 45, 25, 75]
-                _pdf_table_header(
-                    pdf, ["Serial", "Mark", "Classes", "Goods/Services"], cw
-                )
+                _pdf_table_header(pdf, ["Serial", "Mark", "Classes", "Goods/Services"], cw)
                 for m_ in marks:
                     gs = _truncate(m_.goods_services, 60)
                     cls = ", ".join(str(c) for c in m_.classes)
                     _pdf_table_row(pdf, [m_.serial_number, m_.wordmark, cls, gs], cw)
                 pdf.ln(3)
 
-            singles = [
-                m_
-                for owner, marks in owner_groups.items()
-                if len(marks) == 1
-                for m_ in marks
-            ]
+            singles = [m_ for owner, marks in owner_groups.items() if len(marks) == 1 for m_ in marks]
             if singles:
                 pdf.set_font("Helvetica", "B", 9)
                 pdf.cell(
@@ -710,10 +661,16 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
     # --- Section 5: Recommended Next Steps ---
     _pdf_heading(pdf, "5. Recommended Next Steps")
     steps = [
-        "Review high-risk matches with a trademark attorney, focusing on goods/services overlap and the strength of existing marks.",
-        "Run a comprehensive professional search (e.g., Thomson CompuMark, Corsearch) covering phonetic matching, design marks, common-law sources, and international databases.",
+        "Review high-risk matches with a trademark attorney, focusing on "
+        "goods/services overlap and the strength of existing marks.",
+        "Run a comprehensive professional search (e.g., Thomson CompuMark, "
+        "Corsearch) covering phonetic matching, design marks, common-law "
+        "sources, and international databases.",
         "Check tmsearch.uspto.gov for filings in the last 1-3 days not yet in the bulk data.",
-        f"Consider filing strategy if clearance is given: Classes {classes_str}; Filing basis: Section 1(b) Intent to Use or Section 1(a) Use in Commerce; Filing method: TEAS Plus ($250/class) or TEAS Standard ($350/class).",
+        f"Consider filing strategy if clearance is given: Classes "
+        f"{classes_str}; Filing basis: Section 1(b) Intent to Use or "
+        f"Section 1(a) Use in Commerce; Filing method: TEAS Plus "
+        f"($250/class) or TEAS Standard ($350/class).",
     ]
     pdf.set_font("Helvetica", "", 9)
     for i, step in enumerate(steps, 1):
@@ -724,9 +681,7 @@ def render_legal_pdf(report: LegalReport, output_path: str) -> None:
     # Footer disclaimer
     pdf.set_font("Helvetica", "I", 7)
     pdf.set_text_color(100, 100, 100)
-    pdf.multi_cell(
-        0, 3, f"Generated by chktm v{__version__}. {DISCLAIMER}"
-    )
+    pdf.multi_cell(0, 3, f"Generated by chktm v{__version__}. {DISCLAIMER}")
 
     pdf.output(output_path)
 
@@ -753,7 +708,7 @@ def _pdf_table_row(pdf: Any, cells: list[str], widths: list[int]) -> None:
     """Render a table data row."""
     pdf.set_font("Helvetica", "", 8)
     for cell, w in zip(cells, widths):
-        pdf.cell(w, 5, cell[:int(w * 0.45)], border=1)
+        pdf.cell(w, 5, cell[: int(w * 0.45)], border=1)
     pdf.ln()
 
 

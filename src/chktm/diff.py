@@ -1,11 +1,11 @@
 # SPDX-License-Identifier: Apache-2.0
 """Compare two search results to surface new, removed, and changed marks."""
+
 from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from pathlib import Path
 from typing import Any
 
 from chktm import __version__
@@ -15,6 +15,7 @@ from chktm.disclaimer import DISCLAIMER
 @dataclass
 class DiffEntry:
     """A single mark that changed between two search runs."""
+
     serial_number: str
     wordmark: str
     change: str  # "new", "removed", "risk_changed"
@@ -28,6 +29,7 @@ class DiffEntry:
 @dataclass
 class DiffResult:
     """Comparison between two search runs."""
+
     term: str
     old_date: str
     new_date: str
@@ -82,28 +84,32 @@ def diff_reports(old_json: dict, new_json: dict) -> list[DiffResult]:
         # New marks (in new but not old).
         for serial, m in new_matches.items():
             if serial not in old_matches:
-                result.new_marks.append(DiffEntry(
-                    serial_number=serial,
-                    wordmark=m.get("wordmark", ""),
-                    change="new",
-                    new_risk=m.get("risk"),
-                    owner_name=m.get("owner_name"),
-                    classes=m.get("classes", []),
-                    tsdr_url=m.get("tsdr_url", ""),
-                ))
+                result.new_marks.append(
+                    DiffEntry(
+                        serial_number=serial,
+                        wordmark=m.get("wordmark", ""),
+                        change="new",
+                        new_risk=m.get("risk"),
+                        owner_name=m.get("owner_name"),
+                        classes=m.get("classes", []),
+                        tsdr_url=m.get("tsdr_url", ""),
+                    )
+                )
 
         # Removed marks (in old but not new).
         for serial, m in old_matches.items():
             if serial not in new_matches:
-                result.removed_marks.append(DiffEntry(
-                    serial_number=serial,
-                    wordmark=m.get("wordmark", ""),
-                    change="removed",
-                    old_risk=m.get("risk"),
-                    owner_name=m.get("owner_name"),
-                    classes=m.get("classes", []),
-                    tsdr_url=m.get("tsdr_url", ""),
-                ))
+                result.removed_marks.append(
+                    DiffEntry(
+                        serial_number=serial,
+                        wordmark=m.get("wordmark", ""),
+                        change="removed",
+                        old_risk=m.get("risk"),
+                        owner_name=m.get("owner_name"),
+                        classes=m.get("classes", []),
+                        tsdr_url=m.get("tsdr_url", ""),
+                    )
+                )
 
         # Risk changed (in both, but risk tier changed).
         for serial in new_matches:
@@ -112,16 +118,18 @@ def diff_reports(old_json: dict, new_json: dict) -> list[DiffResult]:
                 new_risk = new_matches[serial].get("risk")
                 if old_risk != new_risk:
                     m = new_matches[serial]
-                    result.risk_changed.append(DiffEntry(
-                        serial_number=serial,
-                        wordmark=m.get("wordmark", ""),
-                        change="risk_changed",
-                        old_risk=old_risk,
-                        new_risk=new_risk,
-                        owner_name=m.get("owner_name"),
-                        classes=m.get("classes", []),
-                        tsdr_url=m.get("tsdr_url", ""),
-                    ))
+                    result.risk_changed.append(
+                        DiffEntry(
+                            serial_number=serial,
+                            wordmark=m.get("wordmark", ""),
+                            change="risk_changed",
+                            old_risk=old_risk,
+                            new_risk=new_risk,
+                            owner_name=m.get("owner_name"),
+                            classes=m.get("classes", []),
+                            tsdr_url=m.get("tsdr_url", ""),
+                        )
+                    )
 
         diffs.append(result)
 
@@ -132,7 +140,7 @@ def render_diff_markdown(diffs: list[DiffResult]) -> str:
     """Render diff results as Markdown."""
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     lines = [
-        f"# chktm Diff Report",
+        "# chktm Diff Report",
         "",
         f"Generated: {now}",
         "",
@@ -169,20 +177,14 @@ def render_diff_markdown(diffs: list[DiffResult]) -> str:
             lines.append(f"### Removed marks ({len(d.removed_marks)})")
             lines.append("")
             for e in d.removed_marks:
-                lines.append(
-                    f"- ~~{e.wordmark}~~ [{e.old_risk}] — "
-                    f"Serial: {e.serial_number}"
-                )
+                lines.append(f"- ~~{e.wordmark}~~ [{e.old_risk}] — Serial: {e.serial_number}")
             lines.append("")
 
         if d.risk_changed:
             lines.append(f"### Risk changed ({len(d.risk_changed)})")
             lines.append("")
             for e in d.risk_changed:
-                lines.append(
-                    f"- **{e.wordmark}** {e.old_risk} → {e.new_risk} — "
-                    f"Serial: {e.serial_number}"
-                )
+                lines.append(f"- **{e.wordmark}** {e.old_risk} → {e.new_risk} — Serial: {e.serial_number}")
             lines.append("")
 
     lines.extend(["---", "", f"*{DISCLAIMER}*", ""])
@@ -204,18 +206,25 @@ def render_diff_json(diffs: list[DiffResult]) -> str:
             "old_date": d.old_date,
             "new_date": d.new_date,
             "new_marks": [
-                {"serial": e.serial_number, "wordmark": e.wordmark,
-                 "risk": e.new_risk, "owner": e.owner_name, "classes": e.classes}
+                {
+                    "serial": e.serial_number,
+                    "wordmark": e.wordmark,
+                    "risk": e.new_risk,
+                    "owner": e.owner_name,
+                    "classes": e.classes,
+                }
                 for e in d.new_marks
             ],
             "removed_marks": [
-                {"serial": e.serial_number, "wordmark": e.wordmark,
-                 "risk": e.old_risk}
-                for e in d.removed_marks
+                {"serial": e.serial_number, "wordmark": e.wordmark, "risk": e.old_risk} for e in d.removed_marks
             ],
             "risk_changed": [
-                {"serial": e.serial_number, "wordmark": e.wordmark,
-                 "old_risk": e.old_risk, "new_risk": e.new_risk}
+                {
+                    "serial": e.serial_number,
+                    "wordmark": e.wordmark,
+                    "old_risk": e.old_risk,
+                    "new_risk": e.new_risk,
+                }
                 for e in d.risk_changed
             ],
         }

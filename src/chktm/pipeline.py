@@ -1,18 +1,23 @@
 # SPDX-License-Identifier: Apache-2.0
 """Pipelined download + ingest with resilience features."""
+
 from __future__ import annotations
 
 import logging
 import signal
 import sqlite3
 import threading
-import time
 from dataclasses import dataclass
 from pathlib import Path
 from queue import Queue
 from typing import Callable
 
-from chktm.fetch import RemoteFile, download_product_files, extract_zip, stream_extract_zip
+from chktm.fetch import (
+    RemoteFile,
+    download_product_files,
+    extract_zip,
+    stream_extract_zip,
+)
 from chktm.ingest import ingest_xml
 
 logger = logging.getLogger(__name__)
@@ -24,6 +29,7 @@ _DONE = None
 @dataclass
 class IngestResult:
     """Result of ingesting one file."""
+
     remote: RemoteFile
     record_count: int
 

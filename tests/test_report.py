@@ -20,9 +20,7 @@ def db(tmp_path: Path) -> sqlite3.Connection:
     db_path = tmp_path / "test.db"
     ingest_file(FIXTURES / "sample_edge_cases.xml", db_path)
     conn = sqlite3.connect(str(db_path))
-    conn.execute(
-        "INSERT OR REPLACE INTO meta(key, value) VALUES ('last_update_date', '2026-04-10')"
-    )
+    conn.execute("INSERT OR REPLACE INTO meta(key, value) VALUES ('last_update_date', '2026-04-10')")
     conn.commit()
     yield conn
     conn.close()
@@ -89,6 +87,7 @@ class TestJsonReport:
         result = search(db, ["testmark"], classes=[9])
         data = json.loads(render_json(result))
         from chktm import __version__
+
         assert data["version"] == __version__
         assert "timestamp" in data
         assert data["query"]["terms"] == ["testmark"]
@@ -111,9 +110,7 @@ class TestJsonReport:
         assert "tsdr_url" in m
 
     def test_json_summary_counts(self, db: sqlite3.Connection):
-        result = search(
-            db, ["testmark", "deadmark"], classes=[9], include_dead=True
-        )
+        result = search(db, ["testmark", "deadmark"], classes=[9], include_dead=True)
         data = json.loads(render_json(result))
         assert data["summary"]["high"] == 1
         assert data["summary"]["low"] == 1

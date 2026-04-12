@@ -4,6 +4,7 @@
 Exposes trademark search as tools that AI agents can call.
 Supports stdio transport (local) and SSE/Streamable HTTP (remote).
 """
+
 from __future__ import annotations
 
 import json
@@ -14,10 +15,10 @@ from mcp.server import FastMCP
 
 from chktm import __version__
 from chktm.config import resolve_data_dir
-from chktm.disclaimer import DISCLAIMER
 from chktm.diff import diff_reports, render_diff_json
 from chktm.report import render_json, render_legal_json
-from chktm.search import LegalReport, extract_components, search as run_search
+from chktm.search import LegalReport, extract_components
+from chktm.search import search as run_search
 
 _DATA_DIR = resolve_data_dir()
 
@@ -46,8 +47,7 @@ def _get_conn() -> sqlite3.Connection:
     db = _db_path()
     if not db.exists():
         raise FileNotFoundError(
-            "Database not initialized. Run 'chktm init' to download and "
-            "ingest the trademark corpus."
+            "Database not initialized. Run 'chktm init' to download and ingest the trademark corpus."
         )
     conn = sqlite3.connect(str(db))
     conn.execute("PRAGMA journal_mode=WAL")
@@ -124,38 +124,34 @@ def corpus_status() -> str:
     try:
         conn = _get_conn()
     except FileNotFoundError as e:
-        return json.dumps({
-            "database_exists": False,
-            "error": str(e),
-        })
+        return json.dumps(
+            {
+                "database_exists": False,
+                "error": str(e),
+            }
+        )
 
     try:
         total = conn.execute("SELECT COUNT(*) FROM marks").fetchone()[0]
-        live = conn.execute(
-            "SELECT COUNT(*) FROM marks WHERE is_live = 1"
-        ).fetchone()[0]
-        last_updated = conn.execute(
-            "SELECT value FROM meta WHERE key = 'last_update_date'"
-        ).fetchone()
-        min_date = conn.execute(
-            "SELECT MIN(filing_date) FROM marks WHERE filing_date IS NOT NULL"
-        ).fetchone()[0]
-        max_date = conn.execute(
-            "SELECT MAX(filing_date) FROM marks WHERE filing_date IS NOT NULL"
-        ).fetchone()[0]
+        live = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
+        last_updated = conn.execute("SELECT value FROM meta WHERE key = 'last_update_date'").fetchone()
+        min_date = conn.execute("SELECT MIN(filing_date) FROM marks WHERE filing_date IS NOT NULL").fetchone()[0]
+        max_date = conn.execute("SELECT MAX(filing_date) FROM marks WHERE filing_date IS NOT NULL").fetchone()[0]
         db_size = _db_path().stat().st_size
     finally:
         conn.close()
 
-    return json.dumps({
-        "database_exists": True,
-        "total_marks": total,
-        "live_marks": live,
-        "dead_marks": total - live,
-        "last_updated": last_updated[0] if last_updated else None,
-        "coverage": {"from": min_date, "to": max_date},
-        "db_size_bytes": db_size,
-    })
+    return json.dumps(
+        {
+            "database_exists": True,
+            "total_marks": total,
+            "live_marks": live,
+            "dead_marks": total - live,
+            "last_updated": last_updated[0] if last_updated else None,
+            "coverage": {"from": min_date, "to": max_date},
+            "db_size_bytes": db_size,
+        }
+    )
 
 
 @mcp.tool()
@@ -195,14 +191,10 @@ def generate_legal_report(
         components = extract_components(terms)
         component_results: dict[str, object] = {}
         for comp in components:
-            component_results[comp] = run_search(
-                conn, [comp], classes=classes, include_dead=False
-            )
+            component_results[comp] = run_search(conn, [comp], classes=classes, include_dead=False)
 
         corpus_total = conn.execute("SELECT COUNT(*) FROM marks").fetchone()[0]
-        corpus_live = conn.execute(
-            "SELECT COUNT(*) FROM marks WHERE is_live = 1"
-        ).fetchone()[0]
+        corpus_live = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
 
         report = LegalReport(
             proposed_mark=terms[0],

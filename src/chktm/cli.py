@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: Apache-2.0
 """chktm CLI — screen proposed marks against the US trademark corpus."""
+
 from __future__ import annotations
 
 import json
-import sys
 from pathlib import Path
 from typing import Annotated, Optional
 
@@ -25,6 +25,7 @@ console = Console(stderr=True)
 EXIT_OK = 0
 EXIT_ERROR = 1
 EXIT_NO_DB = 2
+
 
 def _data_dir(data_dir: Path | None) -> Path:
     """Resolve the data directory from flag, env var, config file, or default."""
@@ -55,9 +56,7 @@ def _error(message: str, as_json: bool, code: int = EXIT_ERROR) -> None:
 
 @app.command()
 def version(
-    json_output: Annotated[
-        bool, typer.Option("--json", help="Machine-readable JSON output")
-    ] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")] = False,
 ) -> None:
     """Show chktm version."""
     if json_output:
@@ -72,9 +71,7 @@ def status(
         Optional[Path],
         typer.Option("--data-dir", help="Path to data directory"),
     ] = None,
-    json_output: Annotated[
-        bool, typer.Option("--json", help="Machine-readable JSON output")
-    ] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")] = False,
 ) -> None:
     """Show corpus stats: record count, last update, coverage dates."""
     import sqlite3
@@ -86,7 +83,7 @@ def status(
         data = {
             "version": __version__,
             "database_exists": False,
-            "message": "No database found. Run 'chktm init' to download and ingest the trademark corpus.",
+            "message": ("No database found. Run 'chktm init' to download and ingest the trademark corpus."),
         }
         _output(data, json_output)
         raise typer.Exit(EXIT_NO_DB)
@@ -94,19 +91,11 @@ def status(
     conn = sqlite3.connect(str(db))
     try:
         total = conn.execute("SELECT COUNT(*) FROM marks").fetchone()[0]
-        live = conn.execute(
-            "SELECT COUNT(*) FROM marks WHERE is_live = 1"
-        ).fetchone()[0]
+        live = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
         dead = total - live
-        last_updated = conn.execute(
-            "SELECT value FROM meta WHERE key = 'last_update_date'"
-        ).fetchone()
-        min_date = conn.execute(
-            "SELECT MIN(filing_date) FROM marks WHERE filing_date IS NOT NULL"
-        ).fetchone()[0]
-        max_date = conn.execute(
-            "SELECT MAX(filing_date) FROM marks WHERE filing_date IS NOT NULL"
-        ).fetchone()[0]
+        last_updated = conn.execute("SELECT value FROM meta WHERE key = 'last_update_date'").fetchone()
+        min_date = conn.execute("SELECT MIN(filing_date) FROM marks WHERE filing_date IS NOT NULL").fetchone()[0]
+        max_date = conn.execute("SELECT MAX(filing_date) FROM marks WHERE filing_date IS NOT NULL").fetchone()[0]
         db_size = db.stat().st_size
     finally:
         conn.close()
@@ -125,14 +114,12 @@ def status(
     if json_output:
         _output(data, True)
     else:
-        console.print(f"[bold]chktm corpus status[/bold]")
+        console.print("[bold]chktm corpus status[/bold]")
         console.print(f"  Database:     {db}")
         console.print(f"  Total marks:  {total:,}")
         console.print(f"  Live:         {live:,}")
         console.print(f"  Dead:         {dead:,}")
-        console.print(
-            f"  Last updated: {last_updated[0] if last_updated else 'unknown'}"
-        )
+        console.print(f"  Last updated: {last_updated[0] if last_updated else 'unknown'}")
         console.print(f"  Coverage:     {min_date} to {max_date}")
         console.print(f"  DB size:      {db_size / 1e6:.1f} MB")
 
@@ -143,20 +130,27 @@ def init(
         Optional[Path],
         typer.Option("--data-dir", help="Path to data directory"),
     ] = None,
-    json_output: Annotated[
-        bool, typer.Option("--json", help="Machine-readable JSON output")
-    ] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")] = False,
     keep_zips: Annotated[
         bool,
-        typer.Option("--keep-zips", help="Keep ZIP files after ingestion (default: delete to save disk)"),
+        typer.Option(
+            "--keep-zips",
+            help="Keep ZIP files after ingestion (default: delete to save disk)",
+        ),
     ] = False,
     off_peak: Annotated[
         bool,
-        typer.Option("--off-peak", help="Use off-peak rate limits (12 req/min vs 4; best between 10pm-5am EST)"),
+        typer.Option(
+            "--off-peak",
+            help="Use off-peak rate limits (12 req/min vs 4; best between 10pm-5am EST)",
+        ),
     ] = False,
     stream_ingest: Annotated[
         bool,
-        typer.Option("--stream-ingest", help="Stream XML from ZIP to parser without writing to disk"),
+        typer.Option(
+            "--stream-ingest",
+            help="Stream XML from ZIP to parser without writing to disk",
+        ),
     ] = False,
 ) -> None:
     """One-time: download and ingest the full trademark corpus.
@@ -181,7 +175,6 @@ def init(
         SpinnerColumn,
         TextColumn,
         TimeElapsedColumn,
-        TimeRemainingColumn,
         TransferSpeedColumn,
     )
 
@@ -208,9 +201,7 @@ def init(
 
         _conn = _sqlite3.connect(str(db))
         try:
-            init_done = _conn.execute(
-                "SELECT value FROM meta WHERE key = 'init_completed'"
-            ).fetchone()
+            init_done = _conn.execute("SELECT value FROM meta WHERE key = 'init_completed'").fetchone()
         except _sqlite3.OperationalError:
             init_done = None
         _conn.close()
@@ -224,17 +215,20 @@ def init(
                     "or delete the database to re-init."
                 )
             else:
-                typer.echo(json.dumps({
-                    "error": "Database already exists. Use 'chktm update' or delete the database.",
-                }))
+                typer.echo(
+                    json.dumps(
+                        {
+                            "error": "Database already exists. Use 'chktm update' or delete the database.",
+                        }
+                    )
+                )
             raise typer.Exit(EXIT_ERROR)
         else:
             # Incomplete init — resume.
             resuming = True
             if not json_output:
                 console.print(
-                    "[yellow]Resuming interrupted init...[/yellow] "
-                    "Previously ingested files will be skipped."
+                    "[yellow]Resuming interrupted init...[/yellow] Previously ingested files will be skipped."
                 )
             elif json_output:
                 typer.echo(json.dumps({"event": "resuming"}))
@@ -285,9 +279,7 @@ def init(
                         file_task = progress.add_task(desc, total=None)
                     else:
                         progress.update(file_task, description=desc)
-                    dl_task = progress.add_task(
-                        "  downloading", total=remote.file_size or None
-                    )
+                    dl_task = progress.add_task("  downloading", total=remote.file_size or None)
 
                 def on_file_progress(downloaded, total_bytes):
                     if dl_task is not None:
@@ -308,15 +300,19 @@ def init(
                         avg_per_file = elapsed / files_processed if files_processed else 0
                         remaining = current_total_files - files_processed
                         eta_seconds = avg_per_file * remaining
-                        typer.echo(json.dumps({
-                            "event": "progress",
-                            "file": remote.file_name,
-                            "records_this_file": count,
-                            "total_records": running_total,
-                            "files_processed": files_processed,
-                            "elapsed_seconds": round(elapsed, 1),
-                            "eta_seconds": round(eta_seconds, 0),
-                        }))
+                        typer.echo(
+                            json.dumps(
+                                {
+                                    "event": "progress",
+                                    "file": remote.file_name,
+                                    "records_this_file": count,
+                                    "total_records": running_total,
+                                    "files_processed": files_processed,
+                                    "elapsed_seconds": round(elapsed, 1),
+                                    "eta_seconds": round(eta_seconds, 0),
+                                }
+                            )
+                        )
                     elif file_task is not None:
                         # Rich progress with ETA.
                         elapsed = _time.monotonic() - pipeline_start
@@ -334,9 +330,7 @@ def init(
 
                 # Build skip set from both meta table (ingested) and ZIPs on disk.
                 already = set()
-                rows = conn.execute(
-                    "SELECT key FROM meta WHERE key LIKE 'ingested:%'"
-                ).fetchall()
+                rows = conn.execute("SELECT key FROM meta WHERE key LIKE 'ingested:%'").fetchall()
                 for r in rows:
                     already.add(r[0].removeprefix("ingested:"))
                 if zip_dir.exists():
@@ -400,7 +394,7 @@ def init(
     if json_output:
         typer.echo(json.dumps(result, indent=2))
     else:
-        console.print(f"\n[bold green]Init complete.[/bold green]")
+        console.print("\n[bold green]Init complete.[/bold green]")
         console.print(f"  Records:  {total_records:,}")
         console.print(f"  Files:    {files_processed}")
         console.print(f"  Time:     {elapsed / 60:.1f} minutes")
@@ -413,12 +407,13 @@ def update(
         Optional[Path],
         typer.Option("--data-dir", help="Path to data directory"),
     ] = None,
-    json_output: Annotated[
-        bool, typer.Option("--json", help="Machine-readable JSON output")
-    ] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")] = False,
     keep_zips: Annotated[
         bool,
-        typer.Option("--keep-zips", help="Keep ZIP files after ingestion (default: delete to save disk)"),
+        typer.Option(
+            "--keep-zips",
+            help="Keep ZIP files after ingestion (default: delete to save disk)",
+        ),
     ] = False,
     off_peak: Annotated[
         bool,
@@ -426,7 +421,10 @@ def update(
     ] = False,
     stream_ingest: Annotated[
         bool,
-        typer.Option("--stream-ingest", help="Stream XML from ZIP to parser without writing to disk"),
+        typer.Option(
+            "--stream-ingest",
+            help="Stream XML from ZIP to parser without writing to disk",
+        ),
     ] = False,
 ) -> None:
     """Pull and ingest new daily files since last update.
@@ -468,9 +466,7 @@ def update(
     conn.execute("PRAGMA busy_timeout=30000")
 
     # Find the most recent ingested date.
-    row = conn.execute(
-        "SELECT value FROM meta WHERE key = 'last_update_date'"
-    ).fetchone()
+    row = conn.execute("SELECT value FROM meta WHERE key = 'last_update_date'").fetchone()
     if not row:
         _error(
             "Cannot determine last update date. Re-run 'chktm init'.",
@@ -480,9 +476,7 @@ def update(
 
     # Find already-ingested files to skip.
     already = set()
-    rows = conn.execute(
-        "SELECT key FROM meta WHERE key LIKE 'ingested:%'"
-    ).fetchall()
+    rows = conn.execute("SELECT key FROM meta WHERE key LIKE 'ingested:%'").fetchall()
     for r in rows:
         already.add(r[0].removeprefix("ingested:"))
     if zip_dir.exists():
@@ -495,9 +489,7 @@ def update(
     files_processed = 0
 
     if not json_output:
-        console.print(
-            f"[bold]Updating from {last_date}...[/bold]"
-        )
+        console.print(f"[bold]Updating from {last_date}...[/bold]")
 
     try:
         with Progress(
@@ -520,9 +512,7 @@ def update(
                     file_task = progress.add_task(desc, total=None)
                 else:
                     progress.update(file_task, description=desc)
-                dl_task = progress.add_task(
-                    "  downloading", total=remote.file_size or None
-                )
+                dl_task = progress.add_task("  downloading", total=remote.file_size or None)
 
             def on_file_progress(downloaded, total_bytes):
                 if dl_task is not None:
@@ -589,7 +579,7 @@ def update(
         if files_processed == 0:
             console.print("[green]Already up to date.[/green]")
         else:
-            console.print(f"\n[bold green]Update complete.[/bold green]")
+            console.print("\n[bold green]Update complete.[/bold green]")
             console.print(f"  New records: {total_records:,}")
             console.print(f"  Files:       {files_processed}")
             console.print(f"  Time:        {elapsed / 60:.1f} minutes")
@@ -597,14 +587,10 @@ def update(
 
 @app.command()
 def search(
-    terms: Annotated[
-        list[str], typer.Argument(help="One or more search terms")
-    ],
+    terms: Annotated[list[str], typer.Argument(help="One or more search terms")],
     classes: Annotated[
         str,
-        typer.Option(
-            "--classes", help="Comma-separated international class codes"
-        ),
+        typer.Option("--classes", help="Comma-separated international class codes"),
     ] = "9,41,42",
     out: Annotated[
         Optional[Path],
@@ -618,12 +604,13 @@ def search(
         bool,
         typer.Option("--include-dead", help="Include dead/abandoned marks"),
     ] = False,
-    json_output: Annotated[
-        bool, typer.Option("--json", help="Machine-readable JSON output")
-    ] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")] = False,
     report: Annotated[
         str,
-        typer.Option("--report", help="Report type: 'standard' (default) or 'legal' (attorney-ready)"),
+        typer.Option(
+            "--report",
+            help="Report type: 'standard' (default) or 'legal' (attorney-ready)",
+        ),
     ] = "standard",
 ) -> None:
     """Screen one or more terms against the trademark corpus.
@@ -648,6 +635,8 @@ def search(
     from chktm.search import (
         LegalReport,
         extract_components,
+    )
+    from chktm.search import (
         search as run_search,
     )
 
@@ -680,9 +669,7 @@ def search(
     conn.execute("PRAGMA busy_timeout=5000")
     try:
         # Run the main search.
-        result = run_search(
-            conn, terms, classes=class_list, include_dead=include_dead
-        )
+        result = run_search(conn, terms, classes=class_list, include_dead=include_dead)
 
         if report == "legal":
             # Also run component searches for the legal report.
@@ -690,19 +677,11 @@ def search(
             component_results: dict[str, object] = {}
             for comp in components:
                 if not json_output:
-                    console.print(
-                        f"  Analyzing component: [bold]{comp}[/bold]..."
-                    )
-                component_results[comp] = run_search(
-                    conn, [comp], classes=class_list, include_dead=include_dead
-                )
+                    console.print(f"  Analyzing component: [bold]{comp}[/bold]...")
+                component_results[comp] = run_search(conn, [comp], classes=class_list, include_dead=include_dead)
 
-            corpus_total = conn.execute(
-                "SELECT COUNT(*) FROM marks"
-            ).fetchone()[0]
-            corpus_live = conn.execute(
-                "SELECT COUNT(*) FROM marks WHERE is_live = 1"
-            ).fetchone()[0]
+            corpus_total = conn.execute("SELECT COUNT(*) FROM marks").fetchone()[0]
+            corpus_live = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
 
             legal = LegalReport(
                 proposed_mark=terms[0],
@@ -743,12 +722,8 @@ def search(
 
 @app.command()
 def diff(
-    old_report: Annotated[
-        Path, typer.Argument(help="Path to previous JSON report file")
-    ],
-    terms: Annotated[
-        list[str], typer.Argument(help="One or more search terms to re-run")
-    ],
+    old_report: Annotated[Path, typer.Argument(help="Path to previous JSON report file")],
+    terms: Annotated[list[str], typer.Argument(help="One or more search terms to re-run")],
     classes: Annotated[
         str,
         typer.Option("--classes", help="Comma-separated international class codes"),
@@ -761,9 +736,7 @@ def diff(
         bool,
         typer.Option("--include-dead", help="Include dead/abandoned marks"),
     ] = False,
-    json_output: Annotated[
-        bool, typer.Option("--json", help="Machine-readable JSON output")
-    ] = False,
+    json_output: Annotated[bool, typer.Option("--json", help="Machine-readable JSON output")] = False,
     out: Annotated[
         Optional[Path],
         typer.Option("--out", help="Write diff report to file"),
@@ -830,12 +803,8 @@ def serve(
         Optional[Path],
         typer.Option("--data-dir", help="Path to data directory"),
     ] = None,
-    host: Annotated[
-        str, typer.Option("--host", help="Bind address")
-    ] = "0.0.0.0",
-    port: Annotated[
-        int, typer.Option("--port", help="Port number")
-    ] = 8000,
+    host: Annotated[str, typer.Option("--host", help="Bind address")] = "0.0.0.0",
+    port: Annotated[int, typer.Option("--port", help="Port number")] = 8000,
 ) -> None:
     """Start the web UI and MCP server."""
     import os
@@ -846,15 +815,13 @@ def serve(
     db = _db_path(resolved)
 
     if not db.exists():
-        console.print(
-            "[red]Error:[/red] No database found. Run 'chktm init' first."
-        )
+        console.print("[red]Error:[/red] No database found. Run 'chktm init' first.")
         raise typer.Exit(EXIT_NO_DB)
 
     # Set the data dir for the web and MCP modules to pick up.
     os.environ["CHKTM_DATA_DIR"] = str(resolved)
 
-    console.print(f"[bold]Starting chktm server[/bold]")
+    console.print("[bold]Starting chktm server[/bold]")
     console.print(f"  Web UI:          http://{host}:{port}/")
     console.print(f"  REST API:        http://{host}:{port}/api/")
     console.print(f"  MCP (HTTP):      http://{host}:{port}/mcp/")

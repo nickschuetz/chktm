@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Streaming XML parser for USPTO trademark bulk data files."""
+
 from __future__ import annotations
 
 import sqlite3
@@ -143,9 +144,7 @@ def ingest_xml(source: Path | IO[bytes], conn: sqlite3.Connection) -> int:
             filing_date = parse_date(header.findtext("filing-date"))
             registration_date = parse_date(header.findtext("registration-date"))
             mark_drawing_code = header.findtext("mark-drawing-code")
-            reg_number = parse_registration_number(
-                case_file.findtext("registration-number")
-            )
+            reg_number = parse_registration_number(case_file.findtext("registration-number"))
 
             owner_name = _extract_owner(case_file)
             classes = _extract_classes(case_file)
@@ -153,20 +152,22 @@ def ingest_xml(source: Path | IO[bytes], conn: sqlite3.Connection) -> int:
 
             live = 1 if is_live(status_code) else 0
 
-            mark_rows.append((
-                serial,
-                reg_number,
-                wordmark,
-                normalize(wordmark),
-                phonetic_code(wordmark),
-                status_code,
-                live,
-                filing_date,
-                registration_date,
-                mark_drawing_code,
-                owner_name,
-                goods_services,
-            ))
+            mark_rows.append(
+                (
+                    serial,
+                    reg_number,
+                    wordmark,
+                    normalize(wordmark),
+                    phonetic_code(wordmark),
+                    status_code,
+                    live,
+                    filing_date,
+                    registration_date,
+                    mark_drawing_code,
+                    owner_name,
+                    goods_services,
+                )
+            )
 
             for cls in classes:
                 class_rows.append((serial, cls))

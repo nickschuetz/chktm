@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """Persistent configuration for chktm (data dir, etc.)."""
+
 from __future__ import annotations
 
 import os
@@ -50,7 +51,7 @@ def write_config(updates: dict[str, str]) -> None:
     path = _config_path()
     path.parent.mkdir(parents=True, exist_ok=True)
 
-    lines = [f'# chktm configuration\n# {path}\n']
+    lines = [f"# chktm configuration\n# {path}\n"]
     for key, value in sorted(config.items()):
         lines.append(f'{key} = "{value}"')
     path.write_text("\n".join(lines) + "\n")

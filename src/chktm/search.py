@@ -1,13 +1,12 @@
 # SPDX-License-Identifier: Apache-2.0
 """Query engine: normalized substring matching with risk-tier classification."""
+
 from __future__ import annotations
 
+import re
 import sqlite3
 from dataclasses import dataclass, field
 from enum import Enum
-from pathlib import Path
-
-import re
 
 from chktm.schema import normalize, phonetic_code, status_description
 
@@ -19,6 +18,7 @@ _MAX_TERM_LENGTH = 200
 
 class Risk(str, Enum):
     """Risk tier for a trademark match."""
+
     HIGH = "HIGH"
     MEDIUM = "MEDIUM"
     LOW = "LOW"
@@ -27,6 +27,7 @@ class Risk(str, Enum):
 @dataclass
 class Match:
     """A single trademark match result."""
+
     serial_number: str
     registration_number: str | None
     wordmark: str
@@ -43,15 +44,13 @@ class Match:
 
     @property
     def tsdr_url(self) -> str:
-        return (
-            f"https://tsdr.uspto.gov/"
-            f"#caseNumber={self.serial_number}&caseType=SERIAL_NO"
-        )
+        return f"https://tsdr.uspto.gov/#caseNumber={self.serial_number}&caseType=SERIAL_NO"
 
 
 @dataclass
 class TermResult:
     """All matches for a single search term."""
+
     term: str
     matches: list[Match] = field(default_factory=list)
 
@@ -71,6 +70,7 @@ class TermResult:
 @dataclass
 class SearchResult:
     """Aggregate results across all search terms."""
+
     terms: list[str]
     filter_classes: list[int]
     include_dead: bool
@@ -114,12 +114,8 @@ def search(
         classes = [9, 41, 42]
 
     # Corpus stats.
-    total_active = conn.execute(
-        "SELECT COUNT(*) FROM marks WHERE is_live = 1"
-    ).fetchone()[0]
-    last_updated_row = conn.execute(
-        "SELECT value FROM meta WHERE key = 'last_update_date'"
-    ).fetchone()
+    total_active = conn.execute("SELECT COUNT(*) FROM marks WHERE is_live = 1").fetchone()[0]
+    last_updated_row = conn.execute("SELECT value FROM meta WHERE key = 'last_update_date'").fetchone()
     last_updated = last_updated_row[0] if last_updated_row else None
 
     result = SearchResult(
@@ -201,8 +197,7 @@ def search(
             chunk = serials[i : i + _CHUNK]
             placeholders = ",".join("?" * len(chunk))
             for r in conn.execute(
-                f"SELECT serial_number, intl_class FROM mark_classes "
-                f"WHERE serial_number IN ({placeholders})",
+                f"SELECT serial_number, intl_class FROM mark_classes WHERE serial_number IN ({placeholders})",
                 chunk,
             ).fetchall():
                 classes_map[r[0]].append(r[1])
@@ -220,27 +215,27 @@ def search(
             else:
                 risk = Risk.MEDIUM
 
-            term_result.matches.append(Match(
-                serial_number=serial,
-                registration_number=row[1],
-                wordmark=row[2],
-                status_code=row[3],
-                status_label=status_description(row[3]),
-                is_live=is_live,
-                filing_date=row[5],
-                registration_date=row[6],
-                mark_drawing_code=row[7],
-                owner_name=row[8],
-                classes=mark_classes,
-                goods_services=row[9],
-                risk=risk,
-            ))
+            term_result.matches.append(
+                Match(
+                    serial_number=serial,
+                    registration_number=row[1],
+                    wordmark=row[2],
+                    status_code=row[3],
+                    status_label=status_description(row[3]),
+                    is_live=is_live,
+                    filing_date=row[5],
+                    registration_date=row[6],
+                    mark_drawing_code=row[7],
+                    owner_name=row[8],
+                    classes=mark_classes,
+                    goods_services=row[9],
+                    risk=risk,
+                )
+            )
 
         # Sort: HIGH first, then MEDIUM, then LOW. Within each tier, by wordmark.
         tier_order = {Risk.HIGH: 0, Risk.MEDIUM: 1, Risk.LOW: 2}
-        term_result.matches.sort(
-            key=lambda m: (tier_order[m.risk], m.wordmark.lower())
-        )
+        term_result.matches.sort(key=lambda m: (tier_order[m.risk], m.wordmark.lower()))
 
         result.term_results.append(term_result)
 
@@ -273,6 +268,7 @@ def extract_components(terms: list[str]) -> list[str]:
 @dataclass
 class LegalReport:
     """Data for an attorney-ready trademark screening report."""
+
     proposed_mark: str
     intended_classes: list[int]
     exact_search: SearchResult

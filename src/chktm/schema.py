@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 """SQLite schema definition, initialization, and text normalization."""
+
 from __future__ import annotations
 
 import re
@@ -14,16 +15,51 @@ SCHEMA_VERSION = 3
 # Source: Table1TrademarkStatusCodes_20250813.doc from the ODP API.
 # Dead = Dead/Abandoned, Dead/Cancelled, Dead/Expired, Dead.
 # Live = Live/Pending, Live/Registered, Live, Indifferent.
-_DEAD_CODES: frozenset[str] = frozenset({
-    "400", "401", "402", "403", "404", "405", "406",
-    "411", "412", "414", "415", "416", "417",
-    "600", "601", "602", "603", "604", "605", "606", "607", "608", "609",
-    "610", "612", "614", "618",
-    "626", "632",
-    "709", "710", "711", "712", "713", "714",
-    "781", "782", "783",
-    "900", "901", "968",
-})
+_DEAD_CODES: frozenset[str] = frozenset(
+    {
+        "400",
+        "401",
+        "402",
+        "403",
+        "404",
+        "405",
+        "406",
+        "411",
+        "412",
+        "414",
+        "415",
+        "416",
+        "417",
+        "600",
+        "601",
+        "602",
+        "603",
+        "604",
+        "605",
+        "606",
+        "607",
+        "608",
+        "609",
+        "610",
+        "612",
+        "614",
+        "618",
+        "626",
+        "632",
+        "709",
+        "710",
+        "711",
+        "712",
+        "713",
+        "714",
+        "781",
+        "782",
+        "783",
+        "900",
+        "901",
+        "968",
+    }
+)
 
 
 def is_live(status_code: str | None) -> bool:
